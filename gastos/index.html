@@ -92,7 +92,6 @@
     svg { flex-shrink: 0; display: inline-block; vertical-align: middle; }
     .hidden { display: none !important; }
 
-    /* PIN Lock */
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -128,7 +127,6 @@
     .key-btn.action { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
     .key-btn.unlock { background-color: var(--blue-600); border-color: var(--blue-600); color: #FFFFFF; }
 
-    /* Header */
     .app-header { position: sticky; top: 0; z-index: 30; background-color: var(--bg-card); border-bottom: 1px solid var(--border-color); box-shadow: var(--shadow-xs); }
     .header-inner { max-width: 880px; margin: 0 auto; padding: 0 14px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -216,7 +214,6 @@
 
     .empty-box { background-color: var(--bg-card); border: 2px dashed var(--border-strong); border-radius: var(--radius-xl); padding: 34px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-    /* Modals */
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background-color: rgba(2, 6, 23, 0.68); display: flex; align-items: flex-end; justify-content: center; }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
     .modal-dialog { background-color: var(--bg-card); border: 1px solid var(--border-color); width: 100%; max-width: 520px; max-height: 92vh; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg); }
@@ -248,7 +245,6 @@
 
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- PIN Screen (0515) -->
   <div id="pin-lock-screen" class="lock-screen">
     <div class="lock-card">
       <div style="width:48px; height:48px; margin:0 auto; border-radius:16px; background:var(--blue-50); color:var(--blue-600); display:flex; align-items:center; justify-content:center; border:1px solid rgba(59,130,246,0.25);">
@@ -288,11 +284,10 @@
     </div>
   </div>
 
-  <!-- Header -->
   <header class="app-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="./" class="btn-back-portal" title="Volver al portal">
+        <a href="../" class="btn-back-portal" title="Volver al portal">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
@@ -313,7 +308,7 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" id="btn-open-settings" class="btn-budget-pill" title="Configurar presupuesto y URL de Drive">
+        <button type="button" id="btn-open-settings" class="btn-budget-pill" title="Configurar presupuesto y respaldos">
           <span>Tope: <strong id="header-budget">$4.000.000</strong></span>
         </button>
 
@@ -337,7 +332,6 @@
 
   <main class="main-container">
 
-    <!-- Estado Drive compartido -->
     <section class="sync-bar">
       <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">Registro general de gastos</span>
       <div class="sync-right">
@@ -347,7 +341,6 @@
       </div>
     </section>
 
-    <!-- Selector de Mes -->
     <section class="month-bar">
       <div class="month-nav">
         <button type="button" id="btn-prev-month" class="arrow-btn" aria-label="Mes anterior">‹</button>
@@ -357,11 +350,10 @@
       <button type="button" id="btn-this-month" class="btn-now-month">Mes actual</button>
     </section>
 
-    <!-- Panel Resumen Mensual por Categoría -->
     <section class="card">
       <div class="card-top">
         <span id="dash-month-badge" class="badge-month">Diciembre 2026</span>
-        <button type="button" id="btn-open-budget-link" style="font-size:12px; font-weight:700; color:var(--blue-600);">Configurar Drive / Tope</button>
+        <button type="button" id="btn-open-budget-link" style="font-size:12px; font-weight:700; color:var(--blue-600);">Ajustar presupuesto</button>
       </div>
 
       <div class="kpi-grid">
@@ -400,7 +392,6 @@
       <div id="category-breakdown" class="cat-grid"></div>
     </section>
 
-    <!-- Acción Principal -->
     <section class="cta-row">
       <button type="button" id="btn-new-expense" class="btn-main-add">
         <span style="font-size:18px;">＋</span>
@@ -411,7 +402,6 @@
       </button>
     </section>
 
-    <!-- Listado del Mes -->
     <section class="card" style="display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h2 style="font-size:16px; font-weight:800;">Movimientos del Mes (<span id="items-count">0</span>)</h2>
@@ -432,7 +422,6 @@
 
   </main>
 
-  <!-- Modal Crear / Editar Gasto -->
   <div id="expense-modal" class="modal-backdrop hidden">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -499,13 +488,13 @@
     </div>
   </div>
 
-  <!-- Modal Configuración -->
+  <!-- Modal Ajustes (solo presupuesto y respaldo JSON; toma la URL de Drive compartida) -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <div class="modal-title">Configuración y Archivo Drive</div>
-          <div class="modal-sub">Conecta tu Web App de Google Apps Script</div>
+          <div class="modal-title">Presupuesto y Respaldo</div>
+          <div class="modal-sub">Usa el mismo enlace de Drive configurado en Calorías</div>
         </div>
         <button type="button" id="btn-close-settings" class="btn-icon-square" aria-label="Cerrar">✕</button>
       </div>
@@ -514,12 +503,6 @@
         <div class="form-group">
           <label class="form-label" for="set-budget">Presupuesto Mensual (COP $)</label>
           <input type="number" id="set-budget" class="form-control" required min="10000" step="10000" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="set-sync-url">URL Google Apps Script (.../exec)</label>
-          <input type="url" id="set-sync-url" class="form-control" style="font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
-          <span style="font-size:11px; color:var(--text-secondary);">Se guarda en este dispositivo y sincroniza con el archivo de Google Drive / Sheets.</span>
         </div>
 
         <div class="form-group">
@@ -533,13 +516,12 @@
 
         <div class="modal-footer">
           <button type="button" id="btn-cancel-settings" class="btn-cancel">Cancelar</button>
-          <button type="submit" class="btn-submit">Guardar Cambios</button>
+          <button type="submit" class="btn-submit">Guardar Presupuesto</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Eliminar -->
   <div id="delete-modal" class="modal-backdrop hidden" style="align-items:center; padding:16px;">
     <div class="modal-dialog" style="max-width:360px; border-radius:24px; padding:22px; text-align:center; gap:14px;">
       <strong style="font-size:16px;">¿Eliminar este gasto?</strong>
@@ -556,10 +538,11 @@
       "use strict";
 
       const APP_PIN = "0515";
+      // Si deseas fijar aquí la URL de Apps Script para todos los dispositivos, colócala entre comillas:
       const DEFAULT_SYNC_URL = "";
 
       const LS_KEYS = {
-        SYNC_URL: "morafit_drive_sync_url",
+        SHARED_SYNC_URL: "morafit_drive_sync_url",
         EXPENSES: "moragastos_general_v1",
         BUDGET: "morafit_expense_budget_v1",
         THEME: "morafit_theme_v1",
@@ -628,8 +611,8 @@
         } catch (e) {}
       }
 
-      function getSyncUrl() {
-        return (localStorage.getItem(LS_KEYS.SYNC_URL) || DEFAULT_SYNC_URL || "").trim();
+      function getSharedSyncUrl() {
+        return (localStorage.getItem(LS_KEYS.SHARED_SYNC_URL) || DEFAULT_SYNC_URL || "").trim();
       }
 
       function setDrivePill(text, cls) {
@@ -667,7 +650,6 @@
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
       }
 
-      /* Multi-device Drive Sync (general) */
       function mergeRemoteExpenses(remoteList) {
         if (!Array.isArray(remoteList)) return;
         const map = {};
@@ -713,9 +695,9 @@
       }
 
       async function pullFromDrive(silent) {
-        const url = getSyncUrl();
+        const url = getSharedSyncUrl();
         if (!url) {
-          if (!silent) showToast("Configura primero la URL de Google Apps Script.", "warning");
+          if (!silent) showToast("Configura la URL en la app de calorías primero.", "warning");
           return;
         }
         if (!navigator.onLine) {
@@ -754,15 +736,15 @@
               return;
             }
           } catch (je) {}
-          setDrivePill("Drive: Revisar URL", "warn");
-          if (!silent) showToast("No se pudo leer desde Drive. Verifica permisos 'Cualquier persona'.", "error");
+          setDrivePill("Drive: Revisar script", "warn");
+          if (!silent) showToast("No se pudo leer desde Drive.", "error");
         }
       }
 
       async function pushExpenseOnline(expObj, actionName) {
-        const url = getSyncUrl();
+        const url = getSharedSyncUrl();
         if (!url) {
-          showToast("Guardado local. Configura la URL de Drive en Ajustes para guardar online.", "warning");
+          showToast("Guardado local. Falta URL configurada en Calorías.", "warning");
           return false;
         }
         if (!navigator.onLine) {
@@ -794,8 +776,8 @@
       }
 
       async function pushAllExpensesOnline() {
-        const url = getSyncUrl();
-        if (!url) { showToast("Configura primero la URL de Drive.", "warning"); return; }
+        const url = getSharedSyncUrl();
+        if (!url) { showToast("Configura la URL en la app de calorías primero.", "warning"); return; }
         if (!navigator.onLine) { showToast("Sin conexión a internet.", "warning"); return; }
         setDrivePill("Drive: Subiendo...", "warn");
         for (let i = 0; i < expenses.length; i++) {
@@ -805,7 +787,6 @@
         showToast("Sincronización completa en Drive (" + expenses.length + " gastos)", "success");
       }
 
-      /* Render */
       function populateCategorySelects() {
         const formCat = document.getElementById("form-exp-cat");
         const filterCat = document.getElementById("cat-filter-select");
@@ -955,7 +936,6 @@
         });
       }
 
-      /* PIN & Theme */
       function renderPinDots(err) {
         document.querySelectorAll("#pin-dots .pin-dot").forEach(function (d, i) {
           d.classList.toggle("filled", i < pinBuffer.length);
@@ -1058,12 +1038,11 @@
         if (sessionStorage.getItem(LS_KEYS.UNLOCKED) === "1") {
           document.getElementById("pin-lock-screen").classList.add("hidden");
         }
-        setDrivePill(getSyncUrl() ? "Drive: Activo" : "Drive: Sin URL", getSyncUrl() ? "ok" : "warn");
+        setDrivePill(getSharedSyncUrl() ? "Drive: Activo" : "Drive: Sin URL", getSharedSyncUrl() ? "ok" : "warn");
         populateCategorySelects();
         renderDashboard();
-        if (getSyncUrl()) pullFromDrive(true);
+        if (getSharedSyncUrl()) pullFromDrive(true);
 
-        /* PIN events */
         document.querySelectorAll("#pin-keypad [data-digit]").forEach(function (b) {
           b.addEventListener("click", function () { setPinValue(pinBuffer + b.getAttribute("data-digit")); });
         });
@@ -1077,18 +1056,15 @@
           document.getElementById("pin-lock-screen").classList.remove("hidden");
         });
 
-        /* Theme */
         document.getElementById("btn-theme-toggle").addEventListener("click", function () {
           const next = !document.documentElement.classList.contains("dark");
           applyTheme(next);
           localStorage.setItem(LS_KEYS.THEME, next ? "dark" : "light");
         });
 
-        /* Drive actions */
         document.getElementById("btn-pull-now").addEventListener("click", function () { pullFromDrive(false); });
         document.getElementById("btn-push-all").addEventListener("click", pushAllExpensesOnline);
 
-        /* Month nav */
         document.getElementById("month-picker").addEventListener("change", function (e) {
           if (e.target.value) { selectedMonth = e.target.value; renderDashboard(); }
         });
@@ -1109,7 +1085,6 @@
           renderDashboard();
         });
 
-        /* Filter & Search */
         document.getElementById("cat-filter-select").addEventListener("change", function (e) {
           selectedCatFilter = e.target.value;
           document.getElementById("btn-clear-cat").classList.toggle("hidden", selectedCatFilter === "ALL");
@@ -1123,7 +1098,6 @@
         });
         document.getElementById("search-input").addEventListener("input", renderDashboard);
 
-        /* Expense Modal */
         document.getElementById("btn-new-expense").addEventListener("click", function () { openExpenseModal(null); });
         document.getElementById("btn-close-exp-modal").addEventListener("click", closeExpenseModal);
         document.getElementById("btn-cancel-exp").addEventListener("click", closeExpenseModal);
@@ -1166,7 +1140,6 @@
           showToast(editId ? "Gasto actualizado en Drive" : "Gasto guardado en Drive", "success");
         });
 
-        /* Delete */
         document.getElementById("btn-cancel-del").addEventListener("click", function () {
           pendingDeleteId = null;
           document.getElementById("delete-modal").classList.add("hidden");
@@ -1183,10 +1156,8 @@
           showToast("Gasto eliminado de Drive", "info");
         });
 
-        /* Settings */
         function openSettings() {
           document.getElementById("set-budget").value = monthlyBudget;
-          document.getElementById("set-sync-url").value = getSyncUrl();
           document.getElementById("settings-modal").classList.remove("hidden");
         }
         function closeSettings() {
@@ -1202,14 +1173,12 @@
           e.preventDefault();
           monthlyBudget = Math.max(10000, Number(document.getElementById("set-budget").value) || 4000000);
           localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
-          const newUrl = document.getElementById("set-sync-url").value.trim();
-          if (newUrl) localStorage.setItem(LS_KEYS.SYNC_URL, newUrl);
-          else localStorage.removeItem(LS_KEYS.SYNC_URL);
-          setDrivePill(getSyncUrl() ? "Drive: Activo" : "Drive: Sin URL", getSyncUrl() ? "ok" : "warn");
           closeSettings();
           renderDashboard();
-          if (getSyncUrl()) await pullFromDrive(false);
-          showToast("Configuración guardada", "success");
+          if (getSharedSyncUrl() && expenses.length > 0) {
+            await pushExpenseOnline(expenses[expenses.length - 1], "upsert_expense");
+          }
+          showToast("Presupuesto guardado", "success");
         });
 
         document.getElementById("btn-export-json").addEventListener("click", function () {
