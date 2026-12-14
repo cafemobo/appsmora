@@ -1,1 +1,1745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MoraGastos — Control de Gastos Mensuales</title>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-input: #F8FAFC;
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --border-color: #E2E8F0;
+      --border-strong: #CBD5E1;
 
+      --emerald-50: #ECFDF5;
+      --emerald-100: #D1FAE5;
+      --emerald-200: #A7F3D0;
+      --emerald-500: #10B981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+
+      --blue-50: #EFF6FF;
+      --blue-500: #3B82F6;
+      --blue-600: #2563EB;
+
+      --amber-50: #FFFBEB;
+      --amber-100: #FEF3C7;
+      --amber-500: #F59E0B;
+      --amber-600: #D97706;
+      --amber-800: #92400E;
+
+      --rose-50: #FFF1F2;
+      --rose-500: #F43F5E;
+      --rose-600: #E11D48;
+
+      --indigo-50: #EEF2FF;
+      --indigo-600: #4F46E5;
+
+      --purple-500: #8B5CF6;
+      --cyan-500: #06B6D4;
+      --orange-500: #F97316;
+      --teal-500: #14B8A6;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+    }
+
+    html.dark {
+      --bg-page: #020617;
+      --bg-card: #0F172A;
+      --bg-subtle: #1E293B;
+      --bg-input: #1E293B;
+      --text-main: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #64748B;
+      --border-color: #1E293B;
+      --border-strong: #334155;
+
+      --emerald-50: rgba(16, 185, 129, 0.14);
+      --emerald-100: rgba(16, 185, 129, 0.22);
+      --emerald-200: rgba(16, 185, 129, 0.35);
+      --emerald-500: #10B981;
+      --emerald-600: #10B981;
+      --emerald-700: #34D399;
+
+      --blue-50: rgba(59, 130, 246, 0.15);
+      --amber-50: rgba(245, 158, 11, 0.15);
+      --amber-100: rgba(245, 158, 11, 0.24);
+      --amber-800: #FCD34D;
+      --rose-50: rgba(244, 63, 94, 0.15);
+      --indigo-50: rgba(99, 102, 241, 0.16);
+      --indigo-600: #818CF8;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.7);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select, textarea, label, a { font-family: inherit; touch-action: manipulation; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    svg { flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.16), var(--bg-page) 62%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lock-pin-dots { display: flex; justify-content: center; gap: 12px; margin: 4px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong); background-color: transparent; transition: all 0.15s ease; }
+    .pin-dot.filled { border-color: var(--blue-600); background-color: var(--blue-600); transform: scale(1.08); }
+    .pin-dot.error { border-color: var(--rose-600); background-color: var(--rose-600); }
+
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .key-btn {
+      height: 52px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key-btn:active { transform: scale(0.96); background-color: var(--blue-50); }
+    .key-btn.action { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+    .key-btn.unlock { background-color: var(--blue-600); border-color: var(--blue-600); color: #FFFFFF; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 14px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .btn-back-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563EB, #0EA5E9);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+    .brand-title span { color: var(--blue-500); }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 560px) { .brand-sub { display: none; } }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-budget-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--blue-50);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: var(--blue-600);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-icon-square {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .main-container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Month Navigator */
+    .month-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .month-nav-group { display: flex; align-items: center; gap: 6px; }
+    .nav-arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .month-input {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .month-right-group { display: flex; align-items: center; gap: 8px; }
+    .btn-current-month {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--blue-50);
+      color: var(--blue-600);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .sync-pill.ok { background-color: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+
+    /* Summary Dashboard */
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .month-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--blue-50);
+      color: var(--blue-600);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .kpi-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-box.primary {
+      background: linear-gradient(135deg, #1E3A8A, #2563EB);
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-box.primary .kpi-label { color: #DBEAFE; }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .kpi-box.primary .kpi-sub { color: #BFDBFE; }
+
+    /* Budget Progress */
+    .budget-bar-wrap {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .budget-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background-color: var(--emerald-500);
+      transition: width 0.45s ease, background-color 0.3s ease;
+    }
+
+    /* Category Breakdown */
+    .cat-breakdown-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cat-breakdown-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .cat-breakdown-list { grid-template-columns: 1fr 1fr; } }
+
+    .cat-stat-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .cat-stat-card:hover { border-color: var(--blue-500); }
+    .cat-stat-card.selected-filter {
+      border: 2px solid var(--blue-600);
+      background-color: var(--blue-50);
+    }
+
+    .cat-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-stat-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cat-stat-amount {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .cat-stat-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .cat-mini-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .cat-mini-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.4s ease;
+    }
+
+    /* Primary CTA */
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) { .cta-row { grid-template-columns: 2fr 1fr; } }
+
+    .btn-add-expense-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #2563EB, #0284C7);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+    .btn-add-expense-main:active { transform: scale(0.99); }
+
+    .btn-quick-export {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Quick Category Pills */
+    .quick-cats-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .quick-cats-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cat-pill-btn.active {
+      background-color: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #FFFFFF;
+    }
+
+    /* Expenses List */
+    .history-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-heading { font-size: 16px; font-weight: 800; }
+
+    .search-filter-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 560px) { .search-filter-row { grid-template-columns: 1.5fr 1fr; } }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--blue-500); }
+
+    .expenses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .expense-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .expense-info { min-width: 0; }
+    .expense-desc {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expense-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .expense-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .expense-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .btn-mini.del {
+      background-color: var(--rose-50);
+      border-color: transparent;
+      color: var(--rose-600);
+    }
+
+    .empty-box {
+      background-color: var(--bg-card);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(2, 6, 23, 0.68);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
+
+    .modal-dialog {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    @media (min-width: 600px) { .modal-dialog { border-radius: 24px; } }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-subtitle { font-size: 11px; color: var(--text-muted); }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .quick-amounts-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .btn-amt-chip {
+      padding: 7px 4px;
+      border-radius: 9px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+    .btn-amt-chip:active { border-color: var(--blue-500); color: var(--blue-600); }
+
+    .modal-footer-btns { display: flex; gap: 10px; padding-top: 4px; }
+    .btn-modal-cancel { flex: 1; padding: 12px 16px; border-radius: var(--radius-md); background-color: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 700; }
+    .btn-modal-submit { flex: 1.4; padding: 12px 16px; border-radius: var(--radius-md); background-color: var(--blue-600); color: #FFFFFF; font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+
+    .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-sm-ghost { padding: 9px 10px; border-radius: var(--radius-sm); background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-main); font-size: 12px; font-weight: 700; text-align: center; }
+
+    /* Toast */
+    .toast-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 120; width: 92%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-item { padding: 11px 14px; border-radius: var(--radius-md); background-color: #0F172A; color: #FFFFFF; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); border-left: 4px solid #3B82F6; }
+    .toast-item.success { border-left-color: #10B981; }
+    .toast-item.warning { border-left-color: #F59E0B; }
+    .toast-item.error { border-left-color: #F43F5E; }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Pantalla PIN (mismo PIN 0515 del portal) -->
+  <div id="pin-lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div style="width:48px; height:48px; margin:0 auto; border-radius:16px; background:var(--blue-50); color:var(--blue-600); display:flex; align-items:center; justify-content:center; border:1px solid rgba(59,130,246,0.25);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 style="font-size:20px; font-weight:800;">Mora<span style="color:var(--blue-500);">Gastos</span></h1>
+        <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Ingresa el PIN de 4 dígitos para acceder</p>
+      </div>
+
+      <div class="lock-pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <input type="password" id="pin-direct-input" inputmode="numeric" maxlength="4" class="form-control" style="text-align:center; letter-spacing:8px; font-size:18px;" placeholder="••••" autocomplete="off" />
+      <p id="pin-error-msg" style="font-size:12px; font-weight:700; color:var(--rose-600); min-height:18px;"></p>
+
+      <div class="keypad-grid" id="pin-keypad">
+        <button type="button" class="key-btn" data-digit="1">1</button>
+        <button type="button" class="key-btn" data-digit="2">2</button>
+        <button type="button" class="key-btn" data-digit="3">3</button>
+        <button type="button" class="key-btn" data-digit="4">4</button>
+        <button type="button" class="key-btn" data-digit="5">5</button>
+        <button type="button" class="key-btn" data-digit="6">6</button>
+        <button type="button" class="key-btn" data-digit="7">7</button>
+        <button type="button" class="key-btn" data-digit="8">8</button>
+        <button type="button" class="key-btn" data-digit="9">9</button>
+        <button type="button" class="key-btn action" id="btn-pin-clear">Borrar</button>
+        <button type="button" class="key-btn" data-digit="0">0</button>
+        <button type="button" class="key-btn unlock" id="btn-pin-submit">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="../" class="btn-back-portal" title="Volver al portal principal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>Portal</span>
+        </a>
+
+        <div class="brand">
+          <div class="brand-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Mora<span>Gastos</span></div>
+            <div class="brand-sub">Control Mensual por Categoría • COP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-open-settings" class="btn-budget-pill" title="Configurar presupuesto y respaldos">
+          <span>Tope: <strong id="header-budget-lbl">$4.000.000</strong></span>
+        </button>
+
+        <button type="button" id="btn-lock-app" class="btn-icon-square" title="Bloquear con PIN" aria-label="Bloquear">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-theme-toggle" class="btn-icon-square" title="Alternar tema" aria-label="Cambiar tema">
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Navegador de Mes -->
+    <section class="month-bar">
+      <div class="month-nav-group">
+        <button type="button" id="btn-prev-month" class="nav-arrow-btn" aria-label="Mes anterior">‹</button>
+        <input type="month" id="month-picker" class="month-input" />
+        <button type="button" id="btn-next-month" class="nav-arrow-btn" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="month-right-group">
+        <button type="button" id="btn-this-month" class="btn-current-month">Mes actual</button>
+        <span id="storage-status-pill" class="sync-pill ok">Guardado local</span>
+      </div>
+    </section>
+
+    <!-- Panel Resumen Mensual -->
+    <section class="card">
+      <div class="summary-header">
+        <span id="dash-month-label" class="month-title-badge">Diciembre 2026</span>
+        <button type="button" id="btn-edit-budget-link" style="font-size:12px; font-weight:700; color:var(--blue-600);">Ajustar presupuesto / Drive</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box primary">
+          <span class="kpi-label">Total Gastado en el Mes</span>
+          <span id="kpi-total-spent" class="kpi-value">$0</span>
+          <span id="kpi-tx-count" class="kpi-sub">0 movimientos registrados</span>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">Disponible del Presupuesto</span>
+          <span id="kpi-remaining" class="kpi-value">$4.000.000</span>
+          <span id="kpi-budget-pct" class="kpi-sub">0% ejecutado</span>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">Promedio Diario & Top Categoría</span>
+          <span id="kpi-daily-avg" class="kpi-value">$0 / día</span>
+          <span id="kpi-top-cat" class="kpi-sub">Mayor rubro: —</span>
+        </div>
+      </div>
+
+      <!-- Barra de Ejecución del Presupuesto -->
+      <div class="budget-bar-wrap">
+        <div class="budget-bar-top">
+          <span>Ejecución del presupuesto mensual</span>
+          <span id="budget-bar-numbers">$0 / $4.000.000</span>
+        </div>
+        <div class="progress-track">
+          <div id="budget-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Resumen Categorizado por Tipo -->
+      <div class="cat-breakdown-title">
+        <span>Resumen Mensual por Categoría</span>
+        <span id="clear-cat-filter-hint" class="hidden" style="font-size:11px; color:var(--blue-600); cursor:pointer;">Ver todas ✕</span>
+      </div>
+      <div id="category-breakdown-grid" class="cat-breakdown-list"></div>
+    </section>
+
+    <!-- Botón Principal de Registro -->
+    <section class="cta-row">
+      <button type="button" id="btn-new-expense" class="btn-add-expense-main">
+        <span style="font-size:18px;">＋</span>
+        <span>Registrar Nuevo Gasto</span>
+      </button>
+      <button type="button" id="btn-export-csv" class="btn-quick-export">
+        <span>⬇ Exportar Mes (CSV)</span>
+      </button>
+    </section>
+
+    <!-- Filtro Rápido por Categoría -->
+    <section class="quick-cats-scroll" id="quick-category-pills"></section>
+
+    <!-- Historial de Gastos del Mes -->
+    <section style="display:flex; flex-direction:column; gap:12px;">
+      <div class="history-header">
+        <h2 class="section-heading">Detalle de Gastos (<span id="list-count-lbl">0</span>)</h2>
+      </div>
+
+      <div class="search-filter-row">
+        <input type="text" id="expense-search" class="form-control" placeholder="Buscar por descripción, comercio o nota..." />
+        <select id="expense-cat-filter" class="form-control"></select>
+      </div>
+
+      <div id="expenses-list" class="expenses-list"></div>
+
+      <div id="empty-state" class="empty-box hidden">
+        <div style="font-size:32px;">🧾</div>
+        <strong style="font-size:15px;">No hay gastos registrados en este filtro</strong>
+        <p style="font-size:12px; color:var(--text-secondary); max-width:310px;">Pulsa "Registrar Nuevo Gasto" para agregar un movimiento y verlo reflejado en el resumen mensual.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Registrar / Editar Gasto -->
+  <div id="expense-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="expense-modal-title" class="modal-title">Registrar Gasto</div>
+          <div class="modal-subtitle">Clasifica el gasto para actualizar el panel mensual</div>
+        </div>
+        <button type="button" id="btn-close-expense-modal" class="btn-icon-square" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="expense-form" class="modal-body">
+        <input type="hidden" id="form-exp-id" value="" />
+
+        <div class="form-group">
+          <label class="form-label" for="form-exp-amount">Monto (COP $)</label>
+          <input type="number" id="form-exp-amount" class="form-control" style="font-size:20px; font-weight:800;" required min="1" step="1" placeholder="45000" />
+          <div class="quick-amounts-row">
+            <button type="button" class="btn-amt-chip" data-add-amt="10000">+10 mil</button>
+            <button type="button" class="btn-amt-chip" data-add-amt="20000">+20 mil</button>
+            <button type="button" class="btn-amt-chip" data-add-amt="50000">+50 mil</button>
+            <button type="button" class="btn-amt-chip" data-add-amt="100000">+100 mil</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="form-exp-desc">Descripción / Comercio</label>
+          <input type="text" id="form-exp-desc" class="form-control" required placeholder="Ej. Mercado D1, Gasolina Tivoli, Almuerzo..." />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="form-exp-category">Tipo / Categoría</label>
+            <select id="form-exp-category" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="form-exp-method">Medio de Pago</label>
+            <select id="form-exp-method" class="form-control">
+              <option value="Bancolombia">Bancolombia</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+              <option value="PSE">PSE</option>
+              <option value="Davivienda">Davivienda</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="form-exp-date">Fecha</label>
+            <input type="date" id="form-exp-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="form-exp-notes">Nota opcional</label>
+            <input type="text" id="form-exp-notes" class="form-control" placeholder="Ej. Cuota 1/3, semana..." />
+          </div>
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="button" id="btn-cancel-expense" class="btn-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn-modal-submit">Guardar Gasto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuración Presupuesto, Sync y Respaldos -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Presupuesto y Respaldos</div>
+          <div class="modal-subtitle">Configuración local de MoraGastos</div>
+        </div>
+        <button type="button" id="btn-close-settings" class="btn-icon-square" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="settings-form" class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="set-monthly-budget">Presupuesto / Tope Mensual (COP $)</label>
+          <input type="number" id="set-monthly-budget" class="form-control" required min="10000" step="10000" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="set-sync-url">URL Google Apps Script (Opcional — Drive Sync)</label>
+          <input type="url" id="set-sync-url" class="form-control" style="font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
+          <span style="font-size:11px; color:var(--text-secondary);">Si configuras una Web App de Google Sheets, cada gasto se enviará automáticamente en segundo plano.</span>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Respaldo JSON de todos los meses</span>
+          <div class="backup-row">
+            <button type="button" id="btn-export-json" class="btn-sm-ghost">⬇ Exportar JSON</button>
+            <label for="input-import-json" class="btn-sm-ghost" style="cursor:pointer;">⬆ Importar JSON</label>
+            <input type="file" id="input-import-json" accept="application/json,.json" class="sr-only" />
+          </div>
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="button" id="btn-cancel-settings" class="btn-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn-modal-submit">Guardar Configuración</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmar Eliminación -->
+  <div id="delete-modal" class="modal-backdrop hidden" style="align-items:center; padding:16px;">
+    <div class="modal-dialog" style="max-width:360px; border-radius:24px; padding:22px; text-align:center; gap:14px;">
+      <strong style="font-size:16px;">¿Eliminar este gasto?</strong>
+      <p style="font-size:13px; color:var(--text-secondary);">Se descontará inmediatamente del resumen mensual.</p>
+      <div class="modal-footer-btns">
+        <button type="button" id="btn-cancel-delete" class="btn-modal-cancel">Cancelar</button>
+        <button type="button" id="btn-confirm-delete" class="btn-modal-submit" style="background-color:var(--rose-600); box-shadow:none;">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const APP_PIN = "0515";
+
+      const LS_KEYS = {
+        EXPENSES: "moragastos_items_v1",
+        BUDGET: "moragastos_budget_v1",
+        SYNC_URL: "moragastos_sync_url_v1",
+        THEME: "morafit_theme_v1",
+        UNLOCKED: "moragastos_unlocked_session"
+      };
+
+      const CATEGORIES = [
+        { id: "alimentacion", label: "Alimentación / Mercado", icon: "🛒", color: "#10B981", bg: "rgba(16,185,129,0.14)" },
+        { id: "restaurantes", label: "Restaurantes / Cafés", icon: "🍽️", color: "#F59E0B", bg: "rgba(245,158,11,0.14)" },
+        { id: "transporte", label: "Transporte / Gasolina", icon: "🚗", color: "#3B82F6", bg: "rgba(59,130,246,0.14)" },
+        { id: "hogar", label: "Hogar / Servicios", icon: "🏠", color: "#8B5CF6", bg: "rgba(139,92,246,0.14)" },
+        { id: "deporte", label: "Deporte / Fútbol / Gym", icon: "⚽", color: "#06B6D4", bg: "rgba(6,182,212,0.14)" },
+        { id: "salud", label: "Salud / Bienestar", icon: "🩺", color: "#F43F5E", bg: "rgba(244,63,94,0.14)" },
+        { id: "entretenimiento", label: "Entretenimiento / Salidas", icon: "🎬", color: "#F97316", bg: "rgba(249,115,22,0.14)" },
+        { id: "compras", label: "Compras / Tecnología", icon: "🛍️", color: "#6366F1", bg: "rgba(99,102,241,0.14)" },
+        { id: "otros", label: "Otros / Varios", icon: "📦", color: "#64748B", bg: "rgba(100,116,139,0.14)" }
+      ];
+
+      let expenses = loadJSON(LS_KEYS.EXPENSES, []);
+      let monthlyBudget = Number(localStorage.getItem(LS_KEYS.BUDGET)) || 4000000;
+      let selectedMonth = getCurrentMonthISO();
+      let selectedCategoryFilter = "ALL";
+      let pendingDeleteId = null;
+      let pinBuffer = "";
+
+      function getCategoryMeta(catId) {
+        return CATEGORIES.find(function (c) { return c.id === catId; }) || CATEGORIES[CATEGORIES.length - 1];
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveExpenses() {
+        try {
+          localStorage.setItem(LS_KEYS.EXPENSES, JSON.stringify(expenses));
+        } catch (e) {
+          showToast("Error guardando en almacenamiento local", "error");
+        }
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+      }
+
+      function getCurrentMonthISO() {
+        return getTodayISO().slice(0, 7);
+      }
+
+      function formatCOP(amount) {
+        const val = Math.round(Number(amount) || 0);
+        return "$" + val.toLocaleString("es-CO");
+      }
+
+      function formatMonthHuman(ym) {
+        const parts = String(ym || "").split("-");
+        if (parts.length < 2) return ym;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+        return d.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+      }
+
+      function formatDateShort(isoDate) {
+        const parts = String(isoDate || "").split("-");
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + "/" + parts[1] + "/" + parts[0];
+      }
+
+      function escapeHTML(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, type) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const item = document.createElement("div");
+        item.className = "toast-item " + (type || "info");
+        item.textContent = msg;
+        container.appendChild(item);
+        setTimeout(function () {
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }, 3200);
+      }
+
+      /* PIN Logic */
+      function renderPinDots(isError) {
+        document.querySelectorAll("#pin-dots .pin-dot").forEach(function (dot, idx) {
+          dot.classList.toggle("filled", idx < pinBuffer.length);
+          dot.classList.toggle("error", Boolean(isError));
+        });
+      }
+
+      function setPinValue(val) {
+        pinBuffer = String(val || "").replace(/\D/g, "").slice(0, 4);
+        document.getElementById("pin-direct-input").value = pinBuffer;
+        document.getElementById("pin-error-msg").textContent = "";
+        renderPinDots(false);
+        if (pinBuffer.length === 4) verifyPin();
+      }
+
+      function verifyPin() {
+        if (pinBuffer === APP_PIN) {
+          sessionStorage.setItem(LS_KEYS.UNLOCKED, "1");
+          document.getElementById("pin-lock-screen").classList.add("hidden");
+          pinBuffer = "";
+          renderPinDots(false);
+          document.getElementById("pin-direct-input").value = "";
+        } else {
+          document.getElementById("pin-error-msg").textContent = "PIN incorrecto. Intenta nuevamente.";
+          renderPinDots(true);
+          setTimeout(function () {
+            pinBuffer = "";
+            document.getElementById("pin-direct-input").value = "";
+            renderPinDots(false);
+          }, 450);
+        }
+      }
+
+      function lockAppScreen() {
+        sessionStorage.removeItem(LS_KEYS.UNLOCKED);
+        pinBuffer = "";
+        document.getElementById("pin-direct-input").value = "";
+        document.getElementById("pin-error-msg").textContent = "";
+        renderPinDots(false);
+        document.getElementById("pin-lock-screen").classList.remove("hidden");
+      }
+
+      /* Optional Drive Sync */
+      async function pushExpenseToDrive(item, actionType) {
+        const syncUrl = (localStorage.getItem(LS_KEYS.SYNC_URL) || "").trim();
+        if (!syncUrl || !navigator.onLine || !item) return;
+        try {
+          await fetch(syncUrl, {
+            method: "POST",
+            mode: "no-cors",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              pin: APP_PIN,
+              module: "moragastos",
+              action: actionType || "upsert_expense",
+              expense: item
+            })
+          });
+          document.getElementById("storage-status-pill").textContent = "Drive: Enviado";
+        } catch (e) {}
+      }
+
+      /* Populate Selectors */
+      function populateCategoryControls() {
+        const formSelect = document.getElementById("form-exp-category");
+        const filterSelect = document.getElementById("expense-cat-filter");
+        const pillsContainer = document.getElementById("quick-category-pills");
+
+        formSelect.innerHTML = "";
+        filterSelect.innerHTML = '<option value="ALL">Todas las categorías</option>';
+        pillsContainer.innerHTML = '<button type="button" class="cat-pill-btn active" data-cat-pill="ALL">Todas</button>';
+
+        CATEGORIES.forEach(function (cat) {
+          const optForm = document.createElement("option");
+          optForm.value = cat.id;
+          optForm.textContent = cat.icon + " " + cat.label;
+          formSelect.appendChild(optForm);
+
+          const optFilter = document.createElement("option");
+          optFilter.value = cat.id;
+          optFilter.textContent = cat.icon + " " + cat.label;
+          filterSelect.appendChild(optFilter);
+
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "cat-pill-btn";
+          pill.setAttribute("data-cat-pill", cat.id);
+          pill.textContent = cat.icon + " " + cat.label.split("/")[0].trim();
+          pillsContainer.appendChild(pill);
+        });
+
+        pillsContainer.querySelectorAll("[data-cat-pill]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setCategoryFilter(btn.getAttribute("data-cat-pill"));
+          });
+        });
+      }
+
+      function setCategoryFilter(catId) {
+        selectedCategoryFilter = catId || "ALL";
+        document.getElementById("expense-cat-filter").value = selectedCategoryFilter;
+        document.querySelectorAll("[data-cat-pill]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-cat-pill") === selectedCategoryFilter);
+        });
+        const hint = document.getElementById("clear-cat-filter-hint");
+        hint.classList.toggle("hidden", selectedCategoryFilter === "ALL");
+        renderDashboard();
+      }
+
+      /* Render Dashboard & Monthly Breakdown */
+      function renderDashboard() {
+        document.getElementById("month-picker").value = selectedMonth;
+        document.getElementById("dash-month-label").textContent = formatMonthHuman(selectedMonth);
+        document.getElementById("header-budget-lbl").textContent = formatCOP(monthlyBudget);
+
+        const monthItems = expenses.filter(function (e) {
+          return String(e.date || "").startsWith(selectedMonth);
+        });
+
+        const totalSpent = monthItems.reduce(function (acc, item) {
+          return acc + (Number(item.amount) || 0);
+        }, 0);
+
+        const remaining = monthlyBudget - totalSpent;
+        const pct = Math.round((totalSpent / Math.max(1, monthlyBudget)) * 100);
+
+        document.getElementById("kpi-total-spent").textContent = formatCOP(totalSpent);
+        document.getElementById("kpi-tx-count").textContent = monthItems.length + (monthItems.length === 1 ? " movimiento registrado" : " movimientos registrados");
+
+        const remEl = document.getElementById("kpi-remaining");
+        remEl.textContent = (remaining < 0 ? "-" : "") + formatCOP(Math.abs(remaining));
+        remEl.style.color = remaining < 0 ? "var(--rose-600)" : "";
+        document.getElementById("kpi-budget-pct").textContent = pct + "% del presupuesto ejecutado";
+
+        // Days elapsed in selected month
+        const nowMonth = getCurrentMonthISO();
+        let daysDivisor = 30;
+        if (selectedMonth === nowMonth) {
+          daysDivisor = Math.max(1, new Date().getDate());
+        } else {
+          const p = selectedMonth.split("-").map(Number);
+          daysDivisor = new Date(p[0], p[1], 0).getDate() || 30;
+        }
+        const dailyAvg = totalSpent / daysDivisor;
+        document.getElementById("kpi-daily-avg").textContent = formatCOP(dailyAvg) + " / día";
+
+        // Budget Progress Bar
+        document.getElementById("budget-bar-numbers").textContent = formatCOP(totalSpent) + " / " + formatCOP(monthlyBudget);
+        const barFill = document.getElementById("budget-progress-fill");
+        barFill.style.width = Math.min(100, pct) + "%";
+        if (pct > 100) barFill.style.backgroundColor = "#F43F5E";
+        else if (pct >= 80) barFill.style.backgroundColor = "#F59E0B";
+        else barFill.style.backgroundColor = "#10B981";
+
+        // Group by Category
+        const totalsByCat = {};
+        const countsByCat = {};
+        CATEGORIES.forEach(function (c) {
+          totalsByCat[c.id] = 0;
+          countsByCat[c.id] = 0;
+        });
+
+        monthItems.forEach(function (item) {
+          const cid = totalsByCat.hasOwnProperty(item.category) ? item.category : "otros";
+          totalsByCat[cid] += Number(item.amount) || 0;
+          countsByCat[cid] += 1;
+        });
+
+        // Sort categories by highest spend
+        const sortedCats = CATEGORIES.slice().sort(function (a, b) {
+          return totalsByCat[b.id] - totalsByCat[a.id];
+        });
+
+        const topCat = sortedCats[0];
+        if (topCat && totalsByCat[topCat.id] > 0) {
+          const topShare = Math.round((totalsByCat[topCat.id] / Math.max(1, totalSpent)) * 100);
+          document.getElementById("kpi-top-cat").textContent = "Mayor: " + topCat.icon + " " + topCat.label.split("/")[0].trim() + " (" + topShare + "%)";
+        } else {
+          document.getElementById("kpi-top-cat").textContent = "Mayor rubro: Sin gastos";
+        }
+
+        const breakdownGrid = document.getElementById("category-breakdown-grid");
+        breakdownGrid.innerHTML = "";
+
+        sortedCats.forEach(function (cat) {
+          const catAmount = totalsByCat[cat.id];
+          const catCount = countsByCat[cat.id];
+          const sharePct = totalSpent > 0 ? Math.round((catAmount / totalSpent) * 100) : 0;
+
+          const card = document.createElement("div");
+          card.className = "cat-stat-card" + (selectedCategoryFilter === cat.id ? " selected-filter" : "");
+          card.innerHTML =
+            '<div class="cat-stat-top">' +
+              '<span class="cat-stat-name"><span>' + cat.icon + '</span><span>' + escapeHTML(cat.label) + '</span></span>' +
+              '<span class="cat-stat-amount" style="color:' + (catAmount > 0 ? cat.color : "var(--text-muted)") + ';">' + formatCOP(catAmount) + '</span>' +
+            '</div>' +
+            '<div class="cat-mini-track">' +
+              '<div class="cat-mini-fill" style="width:' + sharePct + '%; background-color:' + cat.color + ';"></div>' +
+            '</div>' +
+            '<div class="cat-stat-meta">' +
+              '<span>' + catCount + (catCount === 1 ? ' registro' : ' registros') + '</span>' +
+              '<span>' + sharePct + '% del mes</span>' +
+            '</div>';
+
+          card.addEventListener("click", function () {
+            if (selectedCategoryFilter === cat.id) setCategoryFilter("ALL");
+            else setCategoryFilter(cat.id);
+          });
+
+          breakdownGrid.appendChild(card);
+        });
+
+        renderExpensesList(monthItems);
+      }
+
+      function renderExpensesList(monthItems) {
+        const searchQuery = (document.getElementById("expense-search").value || "").trim().toLowerCase();
+        const listContainer = document.getElementById("expenses-list");
+        const emptyState = document.getElementById("empty-state");
+
+        const filtered = monthItems
+          .filter(function (item) {
+            if (selectedCategoryFilter !== "ALL" && item.category !== selectedCategoryFilter) return false;
+            if (searchQuery) {
+              const hay = (item.description + " " + (item.notes || "") + " " + (item.method || "")).toLowerCase();
+              if (hay.indexOf(searchQuery) === -1) return false;
+            }
+            return true;
+          })
+          .sort(function (a, b) {
+            const cmpDate = String(b.date || "").localeCompare(String(a.date || ""));
+            if (cmpDate !== 0) return cmpDate;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+
+        document.getElementById("list-count-lbl").textContent = String(filtered.length);
+        listContainer.innerHTML = "";
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove("hidden");
+          return;
+        }
+        emptyState.classList.add("hidden");
+
+        filtered.forEach(function (item) {
+          const cat = getCategoryMeta(item.category);
+          const row = document.createElement("article");
+          row.className = "expense-item";
+
+          row.innerHTML =
+            '<div class="expense-left">' +
+              '<div class="expense-icon-badge" style="background:' + cat.bg + '; color:' + cat.color + ';">' + cat.icon + '</div>' +
+              '<div class="expense-info">' +
+                '<div class="expense-desc">' + escapeHTML(item.description) + '</div>' +
+                '<div class="expense-sub">' +
+                  '<span>' + formatDateShort(item.date) + '</span>' +
+                  '<span class="tag-pill" style="color:' + cat.color + ';">' + escapeHTML(cat.label.split("/")[0].trim()) + '</span>' +
+                  (item.method ? '<span class="tag-pill">' + escapeHTML(item.method) + '</span>' : '') +
+                  (item.notes ? '<span>• ' + escapeHTML(item.notes) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="expense-right">' +
+              '<span class="expense-amount">' + formatCOP(item.amount) + '</span>' +
+              '<div class="expense-actions">' +
+                '<button type="button" class="btn-mini" data-edit="' + item.id + '">Editar</button>' +
+                '<button type="button" class="btn-mini del" data-del="' + item.id + '">Borrar</button>' +
+              '</div>' +
+            '</div>';
+
+          row.querySelector("[data-edit]").addEventListener("click", function () {
+            openExpenseModal(item);
+          });
+
+          row.querySelector("[data-del]").addEventListener("click", function () {
+            pendingDeleteId = item.id;
+            document.getElementById("delete-modal").classList.remove("hidden");
+          });
+
+          listContainer.appendChild(row);
+        });
+      }
+
+      /* Expense Modal */
+      function openExpenseModal(existingItem) {
+        const modal = document.getElementById("expense-modal");
+        if (existingItem) {
+          document.getElementById("expense-modal-title").textContent = "Editar Gasto";
+          document.getElementById("form-exp-id").value = existingItem.id;
+          document.getElementById("form-exp-amount").value = existingItem.amount;
+          document.getElementById("form-exp-desc").value = existingItem.description;
+          document.getElementById("form-exp-category").value = existingItem.category || "alimentacion";
+          document.getElementById("form-exp-method").value = existingItem.method || "Bancolombia";
+          document.getElementById("form-exp-date").value = existingItem.date || getTodayISO();
+          document.getElementById("form-exp-notes").value = existingItem.notes || "";
+        } else {
+          document.getElementById("expense-modal-title").textContent = "Registrar Nuevo Gasto";
+          document.getElementById("form-exp-id").value = "";
+          document.getElementById("form-exp-amount").value = "";
+          document.getElementById("form-exp-desc").value = "";
+          document.getElementById("form-exp-category").value = selectedCategoryFilter !== "ALL" ? selectedCategoryFilter : "alimentacion";
+          document.getElementById("form-exp-method").value = "Bancolombia";
+          const today = getTodayISO();
+          document.getElementById("form-exp-date").value = today.startsWith(selectedMonth) ? today : (selectedMonth + "-01");
+          document.getElementById("form-exp-notes").value = "";
+        }
+        modal.classList.remove("hidden");
+        setTimeout(function () {
+          document.getElementById("form-exp-amount").focus();
+        }, 80);
+      }
+
+      function closeExpenseModal() {
+        document.getElementById("expense-modal").classList.add("hidden");
+      }
+
+      /* Export CSV */
+      function exportCurrentMonthCSV() {
+        const monthItems = expenses.filter(function (e) {
+          return String(e.date || "").startsWith(selectedMonth);
+        });
+        if (monthItems.length === 0) {
+          showToast("No hay gastos en este mes para exportar.", "warning");
+          return;
+        }
+        const rows = [["Fecha", "Categoria", "Descripcion", "Monto_COP", "Medio_Pago", "Notas"]];
+        monthItems.forEach(function (item) {
+          const cat = getCategoryMeta(item.category);
+          rows.push([
+            item.date,
+            '"' + cat.label.replace(/"/g, '""') + '"',
+            '"' + String(item.description || "").replace(/"/g, '""') + '"',
+            Math.round(Number(item.amount) || 0),
+            '"' + String(item.method || "").replace(/"/g, '""') + '"',
+            '"' + String(item.notes || "").replace(/"/g, '""') + '"'
+          ]);
+        });
+        const csvContent = "\uFEFF" + rows.map(function (r) { return r.join(","); }).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "moragastos-" + selectedMonth + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSV exportado (" + monthItems.length + " gastos)", "success");
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle("dark", isDark);
+        document.getElementById("icon-moon").classList.toggle("hidden", isDark);
+        document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
+      }
+
+      function initApp() {
+        applyTheme(localStorage.getItem(LS_KEYS.THEME) === "dark");
+        if (sessionStorage.getItem(LS_KEYS.UNLOCKED) === "1") {
+          document.getElementById("pin-lock-screen").classList.add("hidden");
+        }
+
+        populateCategoryControls();
+        renderDashboard();
+
+        /* PIN events */
+        document.querySelectorAll("#pin-keypad [data-digit]").forEach(function (b) {
+          b.addEventListener("click", function () { setPinValue(pinBuffer + b.getAttribute("data-digit")); });
+        });
+        document.getElementById("pin-direct-input").addEventListener("input", function (e) { setPinValue(e.target.value); });
+        document.getElementById("btn-pin-clear").addEventListener("click", function () { setPinValue(""); });
+        document.getElementById("btn-pin-submit").addEventListener("click", verifyPin);
+        document.getElementById("btn-lock-app").addEventListener("click", lockAppScreen);
+
+        /* Theme */
+        document.getElementById("btn-theme-toggle").addEventListener("click", function () {
+          const nextDark = !document.documentElement.classList.contains("dark");
+          applyTheme(nextDark);
+          localStorage.setItem(LS_KEYS.THEME, nextDark ? "dark" : "light");
+        });
+
+        /* Month Navigation */
+        document.getElementById("month-picker").addEventListener("change", function (e) {
+          if (e.target.value) {
+            selectedMonth = e.target.value;
+            renderDashboard();
+          }
+        });
+
+        document.getElementById("btn-this-month").addEventListener("click", function () {
+          selectedMonth = getCurrentMonthISO();
+          renderDashboard();
+        });
+
+        document.getElementById("btn-prev-month").addEventListener("click", function () {
+          const p = selectedMonth.split("-").map(Number);
+          const d = new Date(p[0], p[1] - 2, 1);
+          selectedMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+          renderDashboard();
+        });
+
+        document.getElementById("btn-next-month").addEventListener("click", function () {
+          const p = selectedMonth.split("-").map(Number);
+          const d = new Date(p[0], p[1], 1);
+          selectedMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+          renderDashboard();
+        });
+
+        /* Filters */
+        document.getElementById("clear-cat-filter-hint").addEventListener("click", function () {
+          setCategoryFilter("ALL");
+        });
+        document.getElementById("expense-cat-filter").addEventListener("change", function (e) {
+          setCategoryFilter(e.target.value);
+        });
+        document.getElementById("expense-search").addEventListener("input", renderDashboard);
+
+        /* New / Edit Expense */
+        document.getElementById("btn-new-expense").addEventListener("click", function () { openExpenseModal(null); });
+        document.getElementById("btn-close-expense-modal").addEventListener("click", closeExpenseModal);
+        document.getElementById("btn-cancel-expense").addEventListener("click", closeExpenseModal);
+
+        document.querySelectorAll("[data-add-amt]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const inp = document.getElementById("form-exp-amount");
+            const cur = Number(inp.value) || 0;
+            inp.value = cur + Number(btn.getAttribute("data-add-amt"));
+          });
+        });
+
+        document.getElementById("expense-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const editId = document.getElementById("form-exp-id").value;
+          const record = {
+            id: editId || ("g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+            amount: Math.round(Number(document.getElementById("form-exp-amount").value) || 0),
+            description: document.getElementById("form-exp-desc").value.trim(),
+            category: document.getElementById("form-exp-category").value,
+            method: document.getElementById("form-exp-method").value,
+            date: document.getElementById("form-exp-date").value || getTodayISO(),
+            notes: document.getElementById("form-exp-notes").value.trim(),
+            createdAt: Date.now()
+          };
+
+          if (editId) {
+            expenses = expenses.map(function (item) { return item.id === editId ? record : item; });
+          } else {
+            expenses.push(record);
+          }
+
+          selectedMonth = record.date.slice(0, 7);
+          saveExpenses();
+          pushExpenseToDrive(record, "upsert_expense");
+          closeExpenseModal();
+          renderDashboard();
+          showToast(editId ? "Gasto actualizado" : ("Gasto registrado: " + formatCOP(record.amount)), "success");
+        });
+
+        /* Delete */
+        document.getElementById("btn-cancel-delete").addEventListener("click", function () {
+          pendingDeleteId = null;
+          document.getElementById("delete-modal").classList.add("hidden");
+        });
+
+        document.getElementById("btn-confirm-delete").addEventListener("click", function () {
+          if (!pendingDeleteId) return;
+          const idToDel = pendingDeleteId;
+          expenses = expenses.filter(function (item) { return item.id !== idToDel; });
+          saveExpenses();
+          pushExpenseToDrive({ id: idToDel }, "delete_expense");
+          pendingDeleteId = null;
+          document.getElementById("delete-modal").classList.add("hidden");
+          renderDashboard();
+          showToast("Gasto eliminado", "info");
+        });
+
+        /* CSV & Settings */
+        document.getElementById("btn-export-csv").addEventListener("click", exportCurrentMonthCSV);
+
+        function openSettings() {
+          document.getElementById("set-monthly-budget").value = monthlyBudget;
+          document.getElementById("set-sync-url").value = localStorage.getItem(LS_KEYS.SYNC_URL) || "";
+          document.getElementById("settings-modal").classList.remove("hidden");
+        }
+        function closeSettings() {
+          document.getElementById("settings-modal").classList.add("hidden");
+        }
+
+        document.getElementById("btn-open-settings").addEventListener("click", openSettings);
+        document.getElementById("btn-edit-budget-link").addEventListener("click", openSettings);
+        document.getElementById("btn-close-settings").addEventListener("click", closeSettings);
+        document.getElementById("btn-cancel-settings").addEventListener("click", closeSettings);
+
+        document.getElementById("settings-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          monthlyBudget = Math.max(10000, Number(document.getElementById("set-monthly-budget").value) || 4000000);
+          localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
+          localStorage.setItem(LS_KEYS.SYNC_URL, document.getElementById("set-sync-url").value.trim());
+          closeSettings();
+          renderDashboard();
+          showToast("Configuración guardada", "success");
+        });
+
+        document.getElementById("btn-export-json").addEventListener("click", function () {
+          const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), monthlyBudget: monthlyBudget, expenses: expenses }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "moragastos-respaldo-" + getTodayISO() + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Respaldo JSON descargado", "success");
+        });
+
+        document.getElementById("input-import-json").addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (Array.isArray(data.expenses)) {
+                expenses = data.expenses;
+                saveExpenses();
+              }
+              if (data.monthlyBudget) {
+                monthlyBudget = Number(data.monthlyBudget) || monthlyBudget;
+                localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
+              }
+              renderDashboard();
+              showToast("Respaldo restaurado correctamente", "success");
+            } catch (err) {
+              showToast("Archivo JSON inválido", "error");
+            }
+          };
+          reader.onloadend = function () { e.target.value = ""; };
+          reader.readAsText(file);
+        });
+      }
+
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", initApp); }
+      else { initApp(); }
+    })();
+  </script>
+</body>
+</html>
