@@ -149,11 +149,7 @@
     .main-container { max-width: 880px; margin: 0 auto; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 14px; }
 
     .sync-bar { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow-xs); }
-    .profile-pills { display: flex; align-items: center; gap: 6px; }
-    .profile-chip { padding: 7px 13px; border-radius: var(--radius-full); background-color: var(--bg-subtle); border: 1px solid var(--border-color); font-size: 12px; font-weight: 700; color: var(--text-secondary); }
-    .profile-chip.active { background-color: var(--blue-600); border-color: var(--blue-600); color: #FFFFFF; }
-
-    .sync-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
     .sync-pill { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; background-color: var(--bg-subtle); color: var(--text-secondary); }
     .sync-pill.ok { background-color: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
     .sync-pill.warn { background-color: var(--amber-50); color: var(--amber-800); border: 1px solid var(--amber-500); }
@@ -296,7 +292,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="../" class="btn-back-portal" title="Volver al portal">
+        <a href="./" class="btn-back-portal" title="Volver al portal">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
@@ -311,7 +307,7 @@
           </div>
           <div>
             <div class="brand-title">Mora<span>Gastos</span></div>
-            <div class="brand-sub">Gastos Mensuales • Drive Multi-Dispositivo</div>
+            <div class="brand-sub">Gastos Generales Mensuales • Drive</div>
           </div>
         </div>
       </div>
@@ -341,12 +337,9 @@
 
   <main class="main-container">
 
-    <!-- Perfil + Estado Drive compartido -->
+    <!-- Estado Drive compartido -->
     <section class="sync-bar">
-      <div class="profile-pills">
-        <button type="button" class="profile-chip active" data-profile="carlos">Carlos</button>
-        <button type="button" class="profile-chip" data-profile="angela">Ángela</button>
-      </div>
+      <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">Registro general de gastos</span>
       <div class="sync-right">
         <span id="drive-pill" class="sync-pill warn">Drive: Sin URL</span>
         <button type="button" id="btn-pull-now" class="btn-sync-action">Actualizar Drive</button>
@@ -563,13 +556,11 @@
       "use strict";
 
       const APP_PIN = "0515";
-      // Opcional: pega aquí tu URL .../exec fija para que funcione en cualquier dispositivo sin configurar cada vez
       const DEFAULT_SYNC_URL = "";
 
       const LS_KEYS = {
         SYNC_URL: "morafit_drive_sync_url",
-        ACTIVE_PROFILE: "morafit_active_profile_v1",
-        EXPENSES: "morafit_expenses_v1",
+        EXPENSES: "moragastos_general_v1",
         BUDGET: "morafit_expense_budget_v1",
         THEME: "morafit_theme_v1",
         UNLOCKED: "moragastos_unlocked_session"
@@ -586,9 +577,6 @@
         { id: "compras", label: "Compras / Tecnología", icon: "🛍️", color: "#6366F1" },
         { id: "otros", label: "Otros / Varios", icon: "📦", color: "#64748B" }
       ];
-
-      let activeProfileId = localStorage.getItem(LS_KEYS.ACTIVE_PROFILE) || "carlos";
-      if (activeProfileId !== "carlos" && activeProfileId !== "angela") activeProfileId = "carlos";
 
       let expenses = loadExpensesLocal();
       let monthlyBudget = Number(localStorage.getItem(LS_KEYS.BUDGET)) || 4000000;
@@ -620,7 +608,6 @@
           return arr.map(function (ex) {
             return {
               id: String(ex.id || ("g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
-              profileId: String(ex.profileId || "carlos").trim().toLowerCase() || "carlos",
               date: normalizeDate(ex.date),
               amount: Math.max(0, Math.round(Number(ex.amount) || 0)),
               description: String(ex.description || "Gasto").trim(),
@@ -677,10 +664,10 @@
         el.className = "toast-item " + (type || "info");
         el.textContent = msg;
         c.appendChild(el);
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3500);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
       }
 
-      /* Multi-device Drive Sync */
+      /* Multi-device Drive Sync (general) */
       function mergeRemoteExpenses(remoteList) {
         if (!Array.isArray(remoteList)) return;
         const map = {};
@@ -694,7 +681,6 @@
           if (local && lTs > 0 && (!rTs || rTs < lTs)) return;
           map[id] = {
             id: id,
-            profileId: String(re.profileId || (local && local.profileId) || "carlos").trim().toLowerCase() || "carlos",
             date: normalizeDate(re.date || (local && local.date)),
             amount: Math.max(0, Math.round(Number(re.amount) || 0)),
             description: String(re.description || (local && local.description) || "Gasto").trim(),
@@ -841,11 +827,10 @@
       function renderDashboard() {
         document.getElementById("month-picker").value = selectedMonth;
         document.getElementById("header-budget").textContent = formatCOP(monthlyBudget);
-        const profileName = activeProfileId === "angela" ? "Ángela" : "Carlos";
-        document.getElementById("dash-month-badge").textContent = formatMonthLabel(selectedMonth) + " • " + profileName;
+        document.getElementById("dash-month-badge").textContent = formatMonthLabel(selectedMonth);
 
         const monthItems = expenses.filter(function (ex) {
-          return (ex.profileId || "carlos") === activeProfileId && String(ex.date || "").startsWith(selectedMonth);
+          return String(ex.date || "").startsWith(selectedMonth);
         });
 
         const totalSpent = monthItems.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
@@ -1039,18 +1024,17 @@
 
       function exportCSV() {
         const items = expenses.filter(function (ex) {
-          return (ex.profileId || "carlos") === activeProfileId && String(ex.date || "").startsWith(selectedMonth);
+          return String(ex.date || "").startsWith(selectedMonth);
         });
         if (items.length === 0) {
           showToast("No hay gastos en este mes para exportar.", "warning");
           return;
         }
-        const rows = [["Fecha", "Perfil", "Categoria", "Descripcion", "Monto_COP", "Medio_Pago", "Notas"]];
+        const rows = [["Fecha", "Categoria", "Descripcion", "Monto_COP", "Medio_Pago", "Notas"]];
         items.forEach(function (it) {
           const c = getCatMeta(it.category);
           rows.push([
             it.date,
-            it.profileId,
             '"' + c.label.replace(/"/g, '""') + '"',
             '"' + String(it.description || "").replace(/"/g, '""') + '"',
             Number(it.amount) || 0,
@@ -1063,7 +1047,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "gastos-" + activeProfileId + "-" + selectedMonth + ".csv";
+        a.download = "gastos-" + selectedMonth + ".csv";
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast("CSV descargado", "success");
@@ -1098,19 +1082,6 @@
           const next = !document.documentElement.classList.contains("dark");
           applyTheme(next);
           localStorage.setItem(LS_KEYS.THEME, next ? "dark" : "light");
-        });
-
-        /* Profile switcher */
-        document.querySelectorAll(".profile-chip").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-profile") === activeProfileId);
-          btn.addEventListener("click", function () {
-            activeProfileId = btn.getAttribute("data-profile");
-            localStorage.setItem(LS_KEYS.ACTIVE_PROFILE, activeProfileId);
-            document.querySelectorAll(".profile-chip").forEach(function (b) {
-              b.classList.toggle("active", b === btn);
-            });
-            renderDashboard();
-          });
         });
 
         /* Drive actions */
@@ -1171,10 +1142,8 @@
           submitBtn.disabled = true;
 
           const editId = document.getElementById("form-exp-id").value;
-          const existing = editId ? expenses.find(function (x) { return x.id === editId; }) : null;
           const rec = {
             id: editId || ("g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-            profileId: existing ? (existing.profileId || activeProfileId) : activeProfileId,
             date: normalizeDate(document.getElementById("form-exp-date").value),
             amount: Math.max(0, Math.round(Number(document.getElementById("form-exp-amount").value) || 0)),
             description: document.getElementById("form-exp-desc").value.trim(),
