@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MoraGastos — Gastos Mensuales en Drive</title>
+  <title>MoraGastos — Control Mensual y Diario en Drive</title>
   <style>
     :root {
       --bg-page: #F8FAFC;
@@ -182,12 +182,30 @@
     .cat-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 640px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
 
-    .cat-card { background-color: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; }
+    .cat-card { background-color: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; transition: border-color 0.2s ease; }
     .cat-card.selected { border: 2px solid var(--blue-600); background-color: var(--blue-50); }
     .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
     .cat-mini-track { width: 100%; height: 6px; background-color: var(--border-color); border-radius: var(--radius-full); overflow: hidden; }
     .cat-mini-fill { height: 100%; border-radius: var(--radius-full); }
-    .cat-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .cat-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: var(--text-secondary); gap: 6px; flex-wrap: wrap; }
+
+    /* Daily Accumulated Panel */
+    .daily-panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .daily-summary-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .daily-summary-row { grid-template-columns: repeat(4, 1fr); } }
+    .daily-mini-kpi { background-color: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px 12px; }
+    .daily-mini-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .daily-mini-val { font-size: 14px; font-weight: 800; margin-top: 2px; display: block; }
+
+    .daily-bars-wrap { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+    .daily-bar-row { display: grid; grid-template-columns: 64px 1fr 115px; align-items: center; gap: 8px; font-size: 11px; padding: 6px 8px; border-radius: 9px; background-color: var(--bg-subtle); border: 1px solid var(--border-color); }
+    .daily-bar-row.is-today { border-color: var(--blue-500); background-color: var(--blue-50); }
+    .daily-date-lbl { font-weight: 800; color: var(--text-main); white-space: nowrap; }
+    .daily-track { width: 100%; height: 8px; background-color: var(--border-color); border-radius: var(--radius-full); overflow: hidden; }
+    .daily-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #0EA5E9); border-radius: var(--radius-full); }
+    .daily-amounts { text-align: right; line-height: 1.2; }
+    .daily-day-val { font-weight: 800; color: var(--text-main); display: block; }
+    .daily-acc-val { font-size: 10px; font-weight: 700; color: var(--blue-600); display: block; }
 
     .cta-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 560px) { .cta-row { grid-template-columns: 2fr 1fr; } }
@@ -216,7 +234,7 @@
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background-color: rgba(2, 6, 23, 0.68); display: flex; align-items: flex-end; justify-content: center; }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
-    .modal-dialog { background-color: var(--bg-card); border: 1px solid var(--border-color); width: 100%; max-width: 520px; max-height: 92vh; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg); }
+    .modal-dialog { background-color: var(--bg-card); border: 1px solid var(--border-color); width: 100%; max-width: 540px; max-height: 92vh; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg); }
     @media (min-width: 600px) { .modal-dialog { border-radius: 24px; } }
     .modal-header { padding: 15px 18px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-size: 16px; font-weight: 800; }
@@ -227,6 +245,10 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .quick-amt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .btn-quick-amt { padding: 7px 4px; border-radius: 8px; background-color: var(--bg-subtle); border: 1px solid var(--border-color); font-size: 11px; font-weight: 800; color: var(--text-secondary); }
+
+    .cat-budget-list { display: flex; flex-direction: column; gap: 8px; background-color: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px; }
+    .cat-budget-row { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 8px; }
+    .cat-budget-lbl { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 
     .modal-footer { display: flex; gap: 10px; padding-top: 4px; }
     .btn-cancel { flex: 1; padding: 12px 16px; border-radius: var(--radius-md); background-color: var(--bg-subtle); font-size: 13px; font-weight: 700; }
@@ -302,13 +324,13 @@
           </div>
           <div>
             <div class="brand-title">Mora<span>Gastos</span></div>
-            <div class="brand-sub">Gastos Generales Mensuales • Drive</div>
+            <div class="brand-sub">Control Mensual y Acumulado Diario • Drive</div>
           </div>
         </div>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="btn-open-settings" class="btn-budget-pill" title="Configurar presupuesto y respaldos">
+        <button type="button" id="btn-open-settings" class="btn-budget-pill" title="Configurar topes por categoría y general">
           <span>Tope: <strong id="header-budget">$4.000.000</strong></span>
         </button>
 
@@ -350,10 +372,11 @@
       <button type="button" id="btn-this-month" class="btn-now-month">Mes actual</button>
     </section>
 
+    <!-- Panel Resumen Mensual por Categoría -->
     <section class="card">
       <div class="card-top">
         <span id="dash-month-badge" class="badge-month">Diciembre 2026</span>
-        <button type="button" id="btn-open-budget-link" style="font-size:12px; font-weight:700; color:var(--blue-600);">Ajustar presupuesto</button>
+        <button type="button" id="btn-open-budget-link" style="font-size:12px; font-weight:700; color:var(--blue-600);">Ajustar topes y categorías</button>
       </div>
 
       <div class="kpi-grid">
@@ -368,9 +391,9 @@
           <span id="kpi-pct" class="kpi-sub">0% ejecutado</span>
         </div>
         <div class="kpi-box">
-          <span class="kpi-lbl">Promedio Diario</span>
+          <span class="kpi-lbl">Promedio Diario Real</span>
           <span id="kpi-daily" class="kpi-val">$0 / día</span>
-          <span id="kpi-top" class="kpi-sub">Mayor rubro: —</span>
+          <span id="kpi-days-sub" class="kpi-sub">En 1 día transcurrido</span>
         </div>
       </div>
 
@@ -385,13 +408,46 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong style="font-size:13px; font-weight:800;">Resumen Mensual por Categoría</strong>
+        <strong style="font-size:13px; font-weight:800;">Resumen Mensual por Categoría y Tope</strong>
         <button type="button" id="btn-clear-cat" class="hidden" style="font-size:11px; font-weight:700; color:var(--blue-600);">Ver todas ✕</button>
       </div>
 
       <div id="category-breakdown" class="cat-grid"></div>
     </section>
 
+    <!-- Nuevo Panel: Acumulado Diario del Mes -->
+    <section class="card">
+      <div class="daily-panel-header">
+        <div>
+          <h2 style="font-size:15px; font-weight:800;">Acumulado Diario del Mes</h2>
+          <p style="font-size:11px; color:var(--text-secondary);">Evolución día a día hasta la fecha actual del período</p>
+        </div>
+        <span id="daily-panel-badge" class="badge-month">0 días con gasto</span>
+      </div>
+
+      <div class="daily-summary-row">
+        <div class="daily-mini-kpi">
+          <span class="daily-mini-lbl">Gasto Hoy</span>
+          <span id="d-kpi-today" class="daily-mini-val">$0</span>
+        </div>
+        <div class="daily-mini-kpi">
+          <span class="daily-mini-lbl">Acumulado a Hoy</span>
+          <span id="d-kpi-acc" class="daily-mini-val" style="color:var(--blue-600);">$0</span>
+        </div>
+        <div class="daily-mini-kpi">
+          <span class="daily-mini-lbl">Promedio / Día Transc.</span>
+          <span id="d-kpi-avg" class="daily-mini-val">$0</span>
+        </div>
+        <div class="daily-mini-kpi">
+          <span class="daily-mini-lbl">Día Mayor Gasto</span>
+          <span id="d-kpi-peak" class="daily-mini-val">—</span>
+        </div>
+      </div>
+
+      <div id="daily-accumulated-list" class="daily-bars-wrap"></div>
+    </section>
+
+    <!-- Acción Principal -->
     <section class="cta-row">
       <button type="button" id="btn-new-expense" class="btn-main-add">
         <span style="font-size:18px;">＋</span>
@@ -402,6 +458,7 @@
       </button>
     </section>
 
+    <!-- Listado del Mes -->
     <section class="card" style="display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h2 style="font-size:16px; font-weight:800;">Movimientos del Mes (<span id="items-count">0</span>)</h2>
@@ -422,6 +479,7 @@
 
   </main>
 
+  <!-- Modal Crear / Editar Gasto -->
   <div id="expense-modal" class="modal-backdrop hidden">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -488,21 +546,29 @@
     </div>
   </div>
 
-  <!-- Modal Ajustes (solo presupuesto y respaldo JSON; toma la URL de Drive compartida) -->
+  <!-- Modal Ajustes: Topes por Categoría, Tope General y Respaldo -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <div class="modal-title">Presupuesto y Respaldo</div>
-          <div class="modal-sub">Usa el mismo enlace de Drive configurado en Calorías</div>
+          <div class="modal-title">Topes por Categoría y Presupuesto</div>
+          <div class="modal-sub">Define el límite mensual por rubro (0 = sin tope específico)</div>
         </div>
         <button type="button" id="btn-close-settings" class="btn-icon-square" aria-label="Cerrar">✕</button>
       </div>
 
       <form id="settings-form" class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="set-budget">Presupuesto Mensual (COP $)</label>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="form-label" for="set-budget">Tope General Mensual (COP $)</label>
+            <button type="button" id="btn-sum-cat-budgets" style="font-size:11px; font-weight:700; color:var(--blue-600);">Usar suma de categorías</button>
+          </div>
           <input type="number" id="set-budget" class="form-control" required min="10000" step="10000" />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Topes Mensuales por Categoría (COP $)</span>
+          <div id="cat-budgets-editor" class="cat-budget-list"></div>
         </div>
 
         <div class="form-group">
@@ -516,7 +582,7 @@
 
         <div class="modal-footer">
           <button type="button" id="btn-cancel-settings" class="btn-cancel">Cancelar</button>
-          <button type="submit" class="btn-submit">Guardar Presupuesto</button>
+          <button type="submit" class="btn-submit">Guardar Topes</button>
         </div>
       </form>
     </div>
@@ -537,32 +603,33 @@
     (function () {
       "use strict";
 
-      const APP_PIN = "2390";
-      // Si deseas fijar aquí la URL de Apps Script para todos los dispositivos, colócala entre comillas:
+      const APP_PIN = "0515";
       const DEFAULT_SYNC_URL = "";
 
       const LS_KEYS = {
         SHARED_SYNC_URL: "morafit_drive_sync_url",
         EXPENSES: "moragastos_general_v1",
         BUDGET: "morafit_expense_budget_v1",
+        CAT_BUDGETS: "moragastos_cat_budgets_v1",
         THEME: "morafit_theme_v1",
         UNLOCKED: "moragastos_unlocked_session"
       };
 
       const CATEGORIES = [
-        { id: "alimentacion", label: "Alimentación / Mercado", icon: "🛒", color: "#10B981" },
-        { id: "restaurantes", label: "Restaurantes / Cafés", icon: "🍽️", color: "#F59E0B" },
-        { id: "transporte", label: "Transporte / Gasolina", icon: "🚗", color: "#3B82F6" },
-        { id: "hogar", label: "Hogar / Servicios", icon: "🏠", color: "#8B5CF6" },
-        { id: "deporte", label: "Deporte / Fútbol / Gym", icon: "⚽", color: "#06B6D4" },
-        { id: "salud", label: "Salud / Bienestar", icon: "🩺", color: "#F43F5E" },
-        { id: "entretenimiento", label: "Entretenimiento / Salidas", icon: "🎬", color: "#F97316" },
-        { id: "compras", label: "Compras / Tecnología", icon: "🛍️", color: "#6366F1" },
-        { id: "otros", label: "Otros / Varios", icon: "📦", color: "#64748B" }
+        { id: "alimentacion", label: "Alimentación / Mercado", icon: "🛒", color: "#10B981", defaultBudget: 900000 },
+        { id: "restaurantes", label: "Restaurantes / Cafés", icon: "🍽️", color: "#F59E0B", defaultBudget: 400000 },
+        { id: "transporte", label: "Transporte / Gasolina", icon: "🚗", color: "#3B82F6", defaultBudget: 450000 },
+        { id: "hogar", label: "Hogar / Servicios", icon: "🏠", color: "#8B5CF6", defaultBudget: 1200000 },
+        { id: "deporte", label: "Deporte / Fútbol / Gym", icon: "⚽", color: "#06B6D4", defaultBudget: 250000 },
+        { id: "salud", label: "Salud / Bienestar", icon: "🩺", color: "#F43F5E", defaultBudget: 250000 },
+        { id: "entretenimiento", label: "Entretenimiento / Salidas", icon: "🎬", color: "#F97316", defaultBudget: 250000 },
+        { id: "compras", label: "Compras / Tecnología", icon: "🛍️", color: "#6366F1", defaultBudget: 200000 },
+        { id: "otros", label: "Otros / Varios", icon: "📦", color: "#64748B", defaultBudget: 100000 }
       ];
 
       let expenses = loadExpensesLocal();
       let monthlyBudget = Number(localStorage.getItem(LS_KEYS.BUDGET)) || 4000000;
+      let categoryBudgets = loadCategoryBudgets();
       let selectedMonth = getTodayISO().slice(0, 7);
       let selectedCatFilter = "ALL";
       let pendingDeleteId = null;
@@ -581,6 +648,31 @@
         const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
         if (dmy) return dmy[3] + "-" + dmy[2].padStart(2, "0") + "-" + dmy[1].padStart(2, "0");
         return getTodayISO();
+      }
+
+      function loadCategoryBudgets() {
+        const defaults = {};
+        CATEGORIES.forEach(function (c) { defaults[c.id] = c.defaultBudget || 0; });
+        try {
+          const raw = localStorage.getItem(LS_KEYS.CAT_BUDGETS);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return defaults;
+          CATEGORIES.forEach(function (c) {
+            if (parsed[c.id] !== undefined && !isNaN(Number(parsed[c.id]))) {
+              defaults[c.id] = Math.max(0, Math.round(Number(parsed[c.id])));
+            }
+          });
+          return defaults;
+        } catch (e) {
+          return defaults;
+        }
+      }
+
+      function saveCategoryBudgets() {
+        try {
+          localStorage.setItem(LS_KEYS.CAT_BUDGETS, JSON.stringify(categoryBudgets));
+        } catch (e) {}
       }
 
       function loadExpensesLocal() {
@@ -650,6 +742,29 @@
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
       }
 
+      function getElapsedDaysForMonth(ym, monthItems) {
+        const todayStr = getTodayISO();
+        const nowYM = todayStr.slice(0, 7);
+        const parts = String(ym || nowYM).split("-").map(Number);
+        const year = parts[0];
+        const month = parts[1];
+        const totalDaysInMonth = new Date(year, month, 0).getDate() || 30;
+
+        let maxRecordedDay = 0;
+        if (Array.isArray(monthItems)) {
+          monthItems.forEach(function (it) {
+            const dPart = Number(String(it.date || "").split("-")[2]) || 0;
+            if (dPart > maxRecordedDay) maxRecordedDay = dPart;
+          });
+        }
+
+        if (ym === nowYM) {
+          const todayDay = new Date().getDate();
+          return Math.min(totalDaysInMonth, Math.max(1, todayDay, maxRecordedDay));
+        }
+        return totalDaysInMonth;
+      }
+
       function mergeRemoteExpenses(remoteList) {
         if (!Array.isArray(remoteList)) return;
         const map = {};
@@ -715,6 +830,10 @@
               monthlyBudget = Number(data.expenseBudget);
               localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
             }
+            if (data.categoryBudgets && typeof data.categoryBudgets === "object") {
+              categoryBudgets = Object.assign({}, categoryBudgets, data.categoryBudgets);
+              saveCategoryBudgets();
+            }
             setDrivePill("Drive: Sincronizado", "ok");
             renderDashboard();
             if (!silent) showToast("Gastos actualizados desde Drive", "success");
@@ -729,6 +848,10 @@
               if (jdata.expenseBudget && Number(jdata.expenseBudget) > 0) {
                 monthlyBudget = Number(jdata.expenseBudget);
                 localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
+              }
+              if (jdata.categoryBudgets && typeof jdata.categoryBudgets === "object") {
+                categoryBudgets = Object.assign({}, categoryBudgets, jdata.categoryBudgets);
+                saveCategoryBudgets();
               }
               setDrivePill("Drive: Sincronizado", "ok");
               renderDashboard();
@@ -763,6 +886,7 @@
               action: actionName || "upsert_expense",
               id: expObj.id,
               expenseBudget: monthlyBudget,
+              categoryBudgets: categoryBudgets,
               expense: expObj
             })
           });
@@ -780,8 +904,12 @@
         if (!url) { showToast("Configura la URL en la app de calorías primero.", "warning"); return; }
         if (!navigator.onLine) { showToast("Sin conexión a internet.", "warning"); return; }
         setDrivePill("Drive: Subiendo...", "warn");
-        for (let i = 0; i < expenses.length; i++) {
-          await pushExpenseOnline(expenses[i], "upsert_expense");
+        if (expenses.length === 0) {
+          await pushExpenseOnline({ id: "" }, "save_expense_budgets");
+        } else {
+          for (let i = 0; i < expenses.length; i++) {
+            await pushExpenseOnline(expenses[i], "upsert_expense");
+          }
         }
         await pullFromDrive(true);
         showToast("Sincronización completa en Drive (" + expenses.length + " gastos)", "success");
@@ -805,6 +933,78 @@
         });
       }
 
+      function renderDailyAccumulatedPanel(monthItems, elapsedDays) {
+        const todayISO = getTodayISO();
+        const nowYM = todayISO.slice(0, 7);
+        const parts = selectedMonth.split("-").map(Number);
+        const year = parts[0];
+        const month = parts[1];
+
+        const byDay = {};
+        monthItems.forEach(function (it) {
+          const d = normalizeDate(it.date);
+          byDay[d] = (byDay[d] || 0) + (Number(it.amount) || 0);
+        });
+
+        const dailyRows = [];
+        let runningAcc = 0;
+        let maxDayAmt = 0;
+        let peakDayLabel = "—";
+        let daysWithSpend = 0;
+
+        for (let day = 1; day <= elapsedDays; day++) {
+          const iso = year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+          const spent = byDay[iso] || 0;
+          runningAcc += spent;
+          if (spent > 0) daysWithSpend++;
+          if (spent > maxDayAmt) {
+            maxDayAmt = spent;
+            peakDayLabel = String(day).padStart(2, "0") + "/" + String(month).padStart(2, "0") + " (" + formatCOP(spent) + ")";
+          }
+          dailyRows.push({
+            day: day,
+            iso: iso,
+            label: String(day).padStart(2, "0") + "/" + String(month).padStart(2, "0"),
+            spent: spent,
+            accumulated: runningAcc,
+            isToday: iso === todayISO
+          });
+        }
+
+        const todaySpent = selectedMonth === nowYM ? (byDay[todayISO] || 0) : 0;
+        const avgPerElapsedDay = runningAcc / Math.max(1, elapsedDays);
+
+        document.getElementById("daily-panel-badge").textContent = daysWithSpend + (daysWithSpend === 1 ? " día con gasto" : " días con gasto");
+        document.getElementById("d-kpi-today").textContent = selectedMonth === nowYM ? formatCOP(todaySpent) : "N/A";
+        document.getElementById("d-kpi-acc").textContent = formatCOP(runningAcc);
+        document.getElementById("d-kpi-avg").textContent = formatCOP(avgPerElapsedDay);
+        document.getElementById("d-kpi-peak").textContent = peakDayLabel;
+
+        const listContainer = document.getElementById("daily-accumulated-list");
+        listContainer.innerHTML = "";
+
+        if (runningAcc === 0) {
+          listContainer.innerHTML = '<div style="text-align:center; padding:16px; font-size:12px; color:var(--text-secondary);">Sin gastos acumulados en los ' + elapsedDays + ' días transcurridos de este mes.</div>';
+          return;
+        }
+
+        const maxScale = Math.max(1, runningAcc);
+        dailyRows.slice().reverse().forEach(function (row) {
+          if (row.spent === 0 && !row.isToday && row.accumulated === 0) return;
+          const pct = Math.min(100, Math.round((row.accumulated / maxScale) * 100));
+          const el = document.createElement("div");
+          el.className = "daily-bar-row" + (row.isToday ? " is-today" : "");
+          el.innerHTML =
+            '<span class="daily-date-lbl">' + row.label + (row.isToday ? ' • Hoy' : '') + '</span>' +
+            '<div class="daily-track"><div class="daily-fill" style="width:' + pct + '%;"></div></div>' +
+            '<div class="daily-amounts">' +
+              '<span class="daily-day-val">' + (row.spent > 0 ? "+" + formatCOP(row.spent) : "$0") + '</span>' +
+              '<span class="daily-acc-val">Acum: ' + formatCOP(row.accumulated) + '</span>' +
+            '</div>';
+          listContainer.appendChild(el);
+        });
+      }
+
       function renderDashboard() {
         document.getElementById("month-picker").value = selectedMonth;
         document.getElementById("header-budget").textContent = formatCOP(monthlyBudget);
@@ -817,6 +1017,8 @@
         const totalSpent = monthItems.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
         const remaining = monthlyBudget - totalSpent;
         const pct = Math.round((totalSpent / Math.max(1, monthlyBudget)) * 100);
+        const elapsedDays = getElapsedDaysForMonth(selectedMonth, monthItems);
+        const dailyAvg = totalSpent / Math.max(1, elapsedDays);
 
         document.getElementById("kpi-total").textContent = formatCOP(totalSpent);
         document.getElementById("kpi-count").textContent = monthItems.length + (monthItems.length === 1 ? " movimiento" : " movimientos");
@@ -825,14 +1027,8 @@
         remEl.style.color = remaining < 0 ? "var(--rose-600)" : "";
         document.getElementById("kpi-pct").textContent = pct + "% ejecutado";
 
-        const nowYM = getTodayISO().slice(0, 7);
-        let div = 30;
-        if (selectedMonth === nowYM) div = Math.max(1, new Date().getDate());
-        else {
-          const p = selectedMonth.split("-").map(Number);
-          div = new Date(p[0], p[1], 0).getDate() || 30;
-        }
-        document.getElementById("kpi-daily").textContent = formatCOP(totalSpent / div) + " / día";
+        document.getElementById("kpi-daily").textContent = formatCOP(dailyAvg) + " / día";
+        document.getElementById("kpi-days-sub").textContent = elapsedDays === 1 ? "En 1 día transcurrido" : ("En " + elapsedDays + " días transcurridos");
 
         document.getElementById("budget-bar-text").textContent = formatCOP(totalSpent) + " / " + formatCOP(monthlyBudget);
         const fill = document.getElementById("budget-bar-fill");
@@ -851,25 +1047,39 @@
         });
 
         const sorted = CATEGORIES.slice().sort(function (a, b) { return sums[b.id] - sums[a.id]; });
-        const top = sorted[0];
-        if (top && sums[top.id] > 0) {
-          document.getElementById("kpi-top").textContent = "Mayor: " + top.icon + " " + top.label.split("/")[0].trim() + " (" + Math.round((sums[top.id] / Math.max(1, totalSpent)) * 100) + "%)";
-        } else {
-          document.getElementById("kpi-top").textContent = "Mayor rubro: —";
-        }
 
         const grid = document.getElementById("category-breakdown");
         grid.innerHTML = "";
         sorted.forEach(function (c) {
           const amt = sums[c.id];
           const cnt = counts[c.id];
-          const share = totalSpent > 0 ? Math.round((amt / totalSpent) * 100) : 0;
+          const catCap = Number(categoryBudgets[c.id]) || 0;
+          const shareOfMonth = totalSpent > 0 ? Math.round((amt / totalSpent) * 100) : 0;
+
+          let barPct = shareOfMonth;
+          let barColor = c.color;
+          let rightMeta = shareOfMonth + "% del mes";
+
+          if (catCap > 0) {
+            const capPct = Math.round((amt / catCap) * 100);
+            barPct = Math.min(100, capPct);
+            if (amt > catCap) barColor = "#F43F5E";
+            else if (capPct >= 80) barColor = "#F59E0B";
+            rightMeta = capPct + "% de " + formatCOP(catCap);
+          }
+
           const card = document.createElement("div");
           card.className = "cat-card" + (selectedCatFilter === c.id ? " selected" : "");
           card.innerHTML =
-            '<div class="cat-top"><span>' + c.icon + ' ' + escapeHTML(c.label) + '</span><span style="color:' + (amt > 0 ? c.color : "var(--text-muted)") + ';">' + formatCOP(amt) + '</span></div>' +
-            '<div class="cat-mini-track"><div class="cat-mini-fill" style="width:' + share + '%; background:' + c.color + ';"></div></div>' +
-            '<div class="cat-meta"><span>' + cnt + (cnt === 1 ? ' gasto' : ' gastos') + '</span><span>' + share + '% del mes</span></div>';
+            '<div class="cat-top">' +
+              '<span>' + c.icon + ' ' + escapeHTML(c.label) + '</span>' +
+              '<span style="color:' + (amt > catCap && catCap > 0 ? "var(--rose-600)" : (amt > 0 ? c.color : "var(--text-muted)")) + ';">' + formatCOP(amt) + '</span>' +
+            '</div>' +
+            '<div class="cat-mini-track"><div class="cat-mini-fill" style="width:' + barPct + '%; background:' + barColor + ';"></div></div>' +
+            '<div class="cat-meta">' +
+              '<span>' + cnt + (cnt === 1 ? ' gasto' : ' gastos') + '</span>' +
+              '<span>' + rightMeta + '</span>' +
+            '</div>';
           card.addEventListener("click", function () {
             selectedCatFilter = selectedCatFilter === c.id ? "ALL" : c.id;
             document.getElementById("cat-filter-select").value = selectedCatFilter;
@@ -878,6 +1088,8 @@
           });
           grid.appendChild(card);
         });
+
+        renderDailyAccumulatedPanel(monthItems, elapsedDays);
 
         const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
         const filtered = monthItems
@@ -1000,6 +1212,19 @@
 
       function closeExpenseModal() {
         document.getElementById("expense-modal").classList.add("hidden");
+      }
+
+      function renderCategoryBudgetsEditor() {
+        const container = document.getElementById("cat-budgets-editor");
+        container.innerHTML = "";
+        CATEGORIES.forEach(function (c) {
+          const row = document.createElement("div");
+          row.className = "cat-budget-row";
+          row.innerHTML =
+            '<label class="cat-budget-lbl" for="cat-cap-' + c.id + '"><span>' + c.icon + '</span><span>' + escapeHTML(c.label) + '</span></label>' +
+            '<input type="number" id="cat-cap-' + c.id + '" data-cat-cap="' + c.id + '" class="form-control" style="padding:7px 10px; font-size:13px;" min="0" step="10000" value="' + (Number(categoryBudgets[c.id]) || 0) + '" />';
+          container.appendChild(row);
+        });
       }
 
       function exportCSV() {
@@ -1158,6 +1383,7 @@
 
         function openSettings() {
           document.getElementById("set-budget").value = monthlyBudget;
+          renderCategoryBudgetsEditor();
           document.getElementById("settings-modal").classList.remove("hidden");
         }
         function closeSettings() {
@@ -1169,20 +1395,41 @@
         document.getElementById("btn-close-settings").addEventListener("click", closeSettings);
         document.getElementById("btn-cancel-settings").addEventListener("click", closeSettings);
 
+        document.getElementById("btn-sum-cat-budgets").addEventListener("click", function () {
+          let sum = 0;
+          document.querySelectorAll("[data-cat-cap]").forEach(function (inp) {
+            sum += Math.max(0, Math.round(Number(inp.value) || 0));
+          });
+          if (sum > 0) document.getElementById("set-budget").value = sum;
+        });
+
         document.getElementById("settings-form").addEventListener("submit", async function (e) {
           e.preventDefault();
           monthlyBudget = Math.max(10000, Number(document.getElementById("set-budget").value) || 4000000);
           localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget));
+
+          document.querySelectorAll("[data-cat-cap]").forEach(function (inp) {
+            const cid = inp.getAttribute("data-cat-cap");
+            categoryBudgets[cid] = Math.max(0, Math.round(Number(inp.value) || 0));
+          });
+          saveCategoryBudgets();
+
           closeSettings();
           renderDashboard();
           if (getSharedSyncUrl() && expenses.length > 0) {
             await pushExpenseOnline(expenses[expenses.length - 1], "upsert_expense");
           }
-          showToast("Presupuesto guardado", "success");
+          showToast("Topes mensuales y por categoría guardados", "success");
         });
 
         document.getElementById("btn-export-json").addEventListener("click", function () {
-          const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), expenseBudget: monthlyBudget, expenses: expenses }, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify({
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            expenseBudget: monthlyBudget,
+            categoryBudgets: categoryBudgets,
+            expenses: expenses
+          }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
@@ -1201,6 +1448,10 @@
               const d = JSON.parse(ev.target.result);
               if (Array.isArray(d.expenses)) { expenses = d.expenses; saveExpensesLocal(); }
               if (d.expenseBudget) { monthlyBudget = Number(d.expenseBudget) || monthlyBudget; localStorage.setItem(LS_KEYS.BUDGET, String(monthlyBudget)); }
+              if (d.categoryBudgets && typeof d.categoryBudgets === "object") {
+                categoryBudgets = Object.assign({}, categoryBudgets, d.categoryBudgets);
+                saveCategoryBudgets();
+              }
               renderDashboard();
               showToast("JSON importado", "success");
             } catch (err) { showToast("Archivo inválido", "error"); }
@@ -1216,3 +1467,5 @@
   </script>
 </body>
 </html>
+
+print("Archivo generado exitosamente: indexgastos-v2.html")
