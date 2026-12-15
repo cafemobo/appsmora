@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mis Primeras Palabras - Aprende a Hablar</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka para títulos juguetones y Nunito para claridad -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Tipografía principal amigable y redondeada */
+    body {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 55%, #FCE4EC 100%);
+      min-height: 100vh;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Botones 3D táctiles estilo juguete infantil */
+    .toy-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+    }
+    .toy-btn:active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    /* Animaciones suaves de rebote y celebración */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18) rotate(-4deg); }
+      70% { transform: scale(0.95) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-pop {
+      animation: popBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(255, 193, 7, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+    }
+    .speaking-glow {
+      animation: pulseRing 1.2s infinite;
+    }
+
+    /* Ocultar barra de scroll en pestañas horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Confeti flotante */
+    .confetti-piece {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) scale(0.6); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between text-slate-800">
+
+  <!-- BARRA SUPERIOR: Título alegre + Control Parental Discreto -->
+  <header class="w-full px-4 pt-3 pb-2 flex items-center justify-between max-w-3xl mx-auto">
+    <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-4 py-2 rounded-3xl shadow-sm border-2 border-amber-200">
+      <span class="text-3xl animate-float">🗣️</span>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-amber-500 tracking-wide leading-none">
+          ¡A Hablar!
+        </h1>
+        <p class="text-xs font-semibold text-sky-600">Toca y repite</p>
+      </div>
+    </div>
+
+    <!-- Botón Parental protegido (Mantener 1.5s o doble toque rápido) -->
+    <button id="parentalBtn" aria-label="Ajustes para papás"
+      class="relative overflow-hidden bg-white/80 hover:bg-white text-slate-500 border-2 border-slate-200 rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-bold shadow-sm transition">
+      <span id="parentalProgress" class="absolute left-0 top-0 bottom-0 bg-amber-200/70 w-0 transition-all duration-75"></span>
+      <span class="relative z-10 text-base">⚙️</span>
+      <span class="relative z-10 hidden sm:inline">Papás</span>
+    </button>
+  </header>
+
+  <!-- NAVEGACIÓN PRINCIPAL DE MODOS (3 Modos Gigantes) -->
+  <nav class="w-full max-w-3xl mx-auto px-3 py-1.5">
+    <div class="grid grid-cols-3 gap-2.5">
+      <button onclick="switchMode('cards')" id="nav-cards"
+        class="toy-btn bg-sky-400 text-white rounded-3xl py-2.5 px-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-2 border-sky-300 font-bold text-base sm:text-lg">
+        <span class="text-2xl sm:text-3xl">🃏</span>
+        <span>Palabras</span>
+      </button>
+
+      <button onclick="switchMode('game')" id="nav-game"
+        class="toy-btn bg-white text-slate-700 rounded-3xl py-2.5 px-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-2 border-amber-200 font-bold text-base sm:text-lg">
+        <span class="text-2xl sm:text-3xl">🎯</span>
+        <span>¿Dónde está?</span>
+      </button>
+
+      <button onclick="switchMode('music')" id="nav-music"
+        class="toy-btn bg-white text-slate-700 rounded-3xl py-2.5 px-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-2 border-pink-200 font-bold text-base sm:text-lg">
+        <span class="text-2xl sm:text-3xl">🎵</span>
+        <span>Cantar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-3 py-2 flex flex-col justify-center">
+
+    <!-- ========================================================= -->
+    <!-- MODO 1: TARJETAS INTERACTIVAS POR CATEGORÍA Y SÍLABAS     -->
+    <!-- ========================================================= -->
+    <section id="section-cards" class="flex flex-col gap-3">
+      <!-- Pestañas de Categorías -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center">
+        <button onclick="selectCategory('animales')" id="cat-animales"
+          class="toy-btn shrink-0 bg-amber-400 text-white px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 border-amber-300">
+          <span class="text-2xl">🦁</span> Animales
+        </button>
+        <button onclick="selectCategory('objetos')" id="cat-objetos"
+          class="toy-btn shrink-0 bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 border-sky-200">
+          <span class="text-2xl">⚽</span> Casa
+        </button>
+        <button onclick="selectCategory('comida')" id="cat-comida"
+          class="toy-btn shrink-0 bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 border-emerald-200">
+          <span class="text-2xl">🍎</span> Comida
+        </button>
+        <button onclick="selectCategory('familia')" id="cat-familia"
+          class="toy-btn shrink-0 bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 border-rose-200">
+          <span class="text-2xl">❤️</span> Familia
+        </button>
+      </div>
+
+      <!-- Tarjeta Gigante Central -->
+      <div class="relative flex items-center justify-between gap-2">
+        <!-- Botón Anterior -->
+        <button onclick="prevCard()" aria-label="Anterior"
+          class="toy-btn bg-white hover:bg-amber-50 text-amber-500 border-4 border-amber-300 w-14 h-24 sm:w-16 sm:h-28 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl font-black shrink-0">
+          ◀
+        </button>
+
+        <!-- Cuerpo de la Tarjeta Interactiva -->
+        <div id="flashcard" onclick="speakFullWord()"
+          class="flex-1 bg-white rounded-[2.2rem] border-4 border-sky-300 shadow-xl p-4 sm:p-6 flex flex-col items-center justify-between cursor-pointer transition-all active:scale-[0.98] min-h-[340px] sm:min-h-[380px]">
+          
+          <!-- Etiqueta Superior de Guía -->
+          <div class="w-full flex justify-between items-center">
+            <span id="cardCounter" class="bg-sky-100 text-sky-700 font-bold text-sm px-3 py-1 rounded-full">1 / 10</span>
+            <button onclick="event.stopPropagation(); playItemSoundEffect()" id="soundEffectBadge"
+              class="bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold text-sm px-3 py-1 rounded-full flex items-center gap-1 transition">
+              <span>✨</span> <span id="soundLabel">¡Sonido!</span>
+            </button>
+          </div>
+
+          <!-- Ilustración Grande Animada -->
+          <div id="cardVisual" class="my-2 flex items-center justify-center select-none animate-float">
+            <!-- SVG o Emoji gigante inyectado por JS -->
+          </div>
+
+          <!-- Palabra Completa y Sílabas Coloreadas -->
+          <div class="text-center w-full my-1">
+            <div id="syllablesDisplay" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-3xl sm:text-5xl font-black tracking-wider">
+              <!-- Sílabas interactivas generadas por JS -->
+            </div>
+            <p id="phoneticTip" class="text-slate-400 font-bold text-sm sm:text-base mt-1">
+              Toca la imagen para escuchar
+            </p>
+          </div>
+
+          <!-- Botones Grandes de Pronunciación -->
+          <div class="grid grid-cols-2 gap-3 w-full mt-2" onclick="event.stopPropagation()">
+            <button onclick="speakFullWord()" id="btnListenFull"
+              class="toy-btn bg-emerald-400 hover:bg-emerald-500 text-white border-2 border-emerald-300 rounded-2xl py-3.5 px-3 font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2">
+              <span class="text-2xl">🔊</span>
+              <span>Escuchar</span>
+            </button>
+
+            <button onclick="speakBySyllables()" id="btnListenSyllables"
+              class="toy-btn bg-amber-400 hover:bg-amber-500 text-white border-2 border-amber-300 rounded-2xl py-3.5 px-3 font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2">
+              <span class="text-2xl">🐢</span>
+              <span>Despacito</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botón Siguiente -->
+        <button onclick="nextCard()" aria-label="Siguiente"
+          class="toy-btn bg-white hover:bg-amber-50 text-amber-500 border-4 border-amber-300 w-14 h-24 sm:w-16 sm:h-28 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl font-black shrink-0">
+          ▶
+        </button>
+      </div>
+
+      <!-- Miniaturas rápidas inferiores -->
+      <div id="thumbnailStrip" class="flex gap-2 overflow-x-auto no-scrollbar py-1.5 px-1 justify-start sm:justify-center">
+        <!-- Mini botones de acceso rápido -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 2: MINI-JUEGO "¿DÓNDE ESTÁ...?"                      -->
+    <!-- ========================================================= -->
+    <section id="section-game" class="hidden flex-col items-center gap-4">
+      <div class="w-full bg-white rounded-[2rem] border-4 border-amber-300 shadow-lg p-5 text-center">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-amber-100 text-amber-700 font-extrabold px-3.5 py-1 rounded-full text-sm">
+            ⭐ Estrellas: <span id="gameScore">0</span>
+          </span>
+          <button onclick="repeatGamePrompt()"
+            class="toy-btn bg-sky-400 text-white px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-1.5">
+            <span>🔊</span> Repetir pregunta
+          </button>
+        </div>
+
+        <h2 id="gamePromptText" class="text-2xl sm:text-4xl font-black text-slate-800 my-2">
+          ¿Dónde está el <span class="text-amber-500">PERRO</span>?
+        </h2>
+        <p id="gameFeedback" class="text-base sm:text-lg font-bold text-emerald-600 min-h-[28px]">
+          ¡Toca la figura correcta!
+        </p>
+
+        <!-- 3 Opciones Visuales Gigantes -->
+        <div id="gameOptionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 3: RINCÓN MUSICAL Y KARAOKE DE FONEMAS               -->
+    <!-- ========================================================= -->
+    <section id="section-music" class="hidden flex-col gap-3">
+      <!-- Selector de Canciones -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="selectSong(0)" id="song-btn-0"
+          class="toy-btn bg-pink-400 text-white border-2 border-pink-300 rounded-2xl p-3 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1">
+          <span class="text-2xl sm:text-3xl">🔤</span>
+          <span>Las Vocales</span>
+        </button>
+        <button onclick="selectSong(1)" id="song-btn-1"
+          class="toy-btn bg-white text-slate-700 border-2 border-purple-200 rounded-2xl p-3 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1">
+          <span class="text-2xl sm:text-3xl">🐮</span>
+          <span>Animalitos</span>
+        </button>
+        <button onclick="selectSong(2)" id="song-btn-2"
+          class="toy-btn bg-white text-slate-700 border-2 border-amber-200 rounded-2xl p-3 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1">
+          <span class="text-2xl sm:text-3xl">🎶</span>
+          <span>Ma-Me-Mi</span>
+        </button>
+      </div>
+
+      <!-- Escenario Karaoke Interactivo -->
+      <div class="bg-white rounded-[2.2rem] border-4 border-pink-300 shadow-xl p-5 flex flex-col items-center text-center gap-4">
+        <div class="flex items-center justify-between w-full">
+          <span class="bg-pink-100 text-pink-600 font-extrabold px-3 py-1 rounded-full text-sm">
+            🎤 Toca cada tarjeta o dale Play
+          </span>
+          <button onclick="togglePlaySong()" id="btnPlaySong"
+            class="toy-btn bg-emerald-400 text-white px-5 py-2.5 rounded-2xl font-extrabold text-lg flex items-center gap-2">
+            <span id="playSongIcon">▶️</span>
+            <span id="playSongLabel">Cantar</span>
+          </button>
+        </div>
+
+        <h3 id="songTitle" class="text-2xl sm:text-3xl font-black text-pink-500">
+          La Ronda de las Vocales
+        </h3>
+
+        <!-- Burbujas / Bloques Karaoke Tocables -->
+        <div id="karaokeContainer" class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full my-1">
+          <!-- Bloques interactivos de la canción -->
+        </div>
+
+        <p id="songLyricBanner" class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-3 text-lg sm:text-2xl font-extrabold text-slate-700 w-full">
+          ¡Toca una letra o presiona Cantar!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONTROL PARENTAL (Discreto) -->
+  <div id="parentalModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-slate-200 max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+          <span>👨‍👩‍👧</span> Ajustes para Papás
+        </h3>
+        <button onclick="closeParentalModal()" class="bg-slate-100 text-slate-600 w-9 h-9 rounded-full font-bold text-lg">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Velocidad de voz -->
+        <div>
+          <label class="block text-sm font-bold text-slate-600 mb-2">Velocidad de pronunciación:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setVoiceSpeed('normal')" id="speed-normal"
+              class="py-2.5 px-3 rounded-xl font-bold border-2 border-sky-400 bg-sky-50 text-sky-700">
+              Normal (Clara)
+            </button>
+            <button onclick="setVoiceSpeed('slow')" id="speed-slow"
+              class="py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600">
+              Muy Lenta
+            </button>
+          </div>
+        </div>
+
+        <!-- Efectos de sonido y música -->
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <span class="font-bold text-slate-700">Sonidos y melodías</span>
+          <button onclick="toggleAudioEffects()" id="toggleSoundBtn"
+            class="bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-xl">
+            Activado
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-400 text-center">
+          Consejo: Anima a tu pequeña a mirar tu boca mientras repite cada sílaba despacio.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. BASE DE DATOS DE VOCABULARIO INFANTIL (Categorías, Sílabas, Visuales)
+       ========================================================================= */
+    const VOCABULARY = {
+      animales: [
+        { id: 'perro', word: 'PERRO', syllables: ['PE', 'RRO'], article: 'el', emoji: '🐶', sfx: 'dog', soundText: '¡Guau, guau!', tip: 'Saca la lengua suave: PE - RRO' },
+        { id: 'gato', word: 'GATO', syllables: ['GA', 'TO'], article: 'el', emoji: '🐱', sfx: 'cat', soundText: '¡Miau, miau!', tip: 'Sonido suave de garganta: GA - TO' },
+        { id: 'vaca', word: 'VACA', syllables: ['VA', 'CA'], article: 'la', emoji: '🐮', sfx: 'cow', soundText: '¡Muuuu!', tip: 'Abre bien la boca: VA - CA' },
+        { id: 'leon', word: 'LEÓN', syllables: ['LE', 'ÓN'], article: 'el', emoji: '🦁', sfx: 'lion', soundText: '¡Grrrr!', tip: 'Fuerte al final: LE - ÓN' },
+        { id: 'pato', word: 'PATO', syllables: ['PA', 'TO'], article: 'el', emoji: '🦆', sfx: 'duck', soundText: '¡Cuac, cuac!', tip: 'Junta los labios: PA - TO' },
+        { id: 'oveja', word: 'OVEJA', syllables: ['O', 'VE', 'JA'], article: 'la', emoji: '🐑', sfx: 'sheep', soundText: '¡Beeee!', tip: 'Tres pasitos: O - VE - JA' },
+        { id: 'rana', word: 'RANA', syllables: ['RA', 'NA'], article: 'la', emoji: '🐸', sfx: 'frog', soundText: '¡Croac, croac!', tip: 'Sonríe al decir: RA - NA' },
+        { id: 'elefante', word: 'ELEFANTE', syllables: ['E', 'LE', 'FAN', 'TE'], article: 'el', emoji: '🐘', sfx: 'elephant', soundText: '¡Puuuuuh!', tip: 'Palabra larga: E - LE - FAN - TE' },
+        { id: 'cerdo', word: 'CERDO', syllables: ['CER', 'DO'], article: 'el', emoji: '🐷', sfx: 'pig', soundText: '¡Oinc, oinc!', tip: 'Con calma: CER - DO' },
+        { id: 'caballo', word: 'CABALLO', syllables: ['CA', 'BA', 'LLO'], article: 'el', emoji: '🐴', sfx: 'horse', soundText: '¡Hiiii!', tip: 'Tres sílabas: CA - BA - LLO' }
+      ],
+      objetos: [
+        { id: 'pelota', word: 'PELOTA', syllables: ['PE', 'LO', 'TA'], article: 'la', emoji: '⚽', sfx: 'boing', soundText: '¡Boing, boing!', tip: 'Labios juntos: PE - LO - TA' },
+        { id: 'carro', word: 'CARRO', syllables: ['CA', 'RRO'], article: 'el', emoji: '🚗', sfx: 'car', soundText: '¡Pip, pip!', tip: 'Vibra la lengua: CA - RRO' },
+        { id: 'casa', word: 'CASA', syllables: ['CA', 'SA'], article: 'la', emoji: '🏠', sfx: 'chime', soundText: '¡Ding, dong!', tip: 'Muy fácil: CA - SA' },
+        { id: 'zapato', word: 'ZAPATO', syllables: ['ZA', 'PA', 'TO'], article: 'el', emoji: '👟', sfx: 'step', soundText: '¡Tap, tap!', tip: 'Paso a paso: ZA - PA - TO' },
+        { id: 'cuchara', word: 'CUCHARA', syllables: ['CU', 'CHA', 'RA'], article: 'la', emoji: '🥄', sfx: 'chime', soundText: '¡Clin, clin!', tip: 'Tres sílabas: CU - CHA - RA' },
+        { id: 'agua', word: 'AGUA', syllables: ['A', 'GUA'], article: 'el', emoji: '💧', sfx: 'water', soundText: '¡Plip, plop!', tip: 'Abre la boca: A - GUA' },
+        { id: 'sol', word: 'SOL', syllables: ['SOL'], article: 'el', emoji: '☀️', sfx: 'sparkle', soundText: '¡Brilla!', tip: 'Un solo golpe: SOL' },
+        { id: 'luna', word: 'LUNA', syllables: ['LU', 'NA'], article: 'la', emoji: '🌙', sfx: 'sparkle', soundText: '¡Buenas noches!', tip: 'Lengua arriba: LU - NA' },
+        { id: 'libro', word: 'LIBRO', syllables: ['LI', 'BRO'], article: 'el', emoji: '📖', sfx: 'chime', soundText: '¡A leer!', tip: 'Suave: LI - BRO' },
+        { id: 'flor', word: 'FLOR', syllables: ['FLOR'], article: 'la', emoji: '🌸', sfx: 'sparkle', soundText: '¡Qué linda!', tip: 'Sopla suave: FLOR' }
+      ],
+      comida: [
+        { id: 'manzana', word: 'MANZANA', syllables: ['MAN', 'ZA', 'NA'], article: 'la', emoji: '🍎', sfx: 'crunch', soundText: '¡Crum, crum!', tip: 'Tres sílabas: MAN - ZA - NA' },
+        { id: 'banano', word: 'BANANO', syllables: ['BA', 'NA', 'NO'], article: 'el', emoji: '🍌', sfx: 'pop', soundText: '¡Ñam, ñam!', tip: 'Labios juntos: BA - NA - NO' },
+        { id: 'leche', word: 'LECHE', syllables: ['LE', 'CHE'], article: 'la', emoji: '🥛', sfx: 'water', soundText: '¡Glup, glup!', tip: 'Muy clara: LE - CHE' },
+        { id: 'pan', word: 'PAN', syllables: ['PAN'], article: 'el', emoji: '🍞', sfx: 'crunch', soundText: '¡Rico!', tip: 'Un golpe fuerte: PAN' },
+        { id: 'arepa', word: 'AREPA', syllables: ['A', 'RE', 'PA'], article: 'la', emoji: '🫓', sfx: 'pop', soundText: '¡Deliciosa!', tip: 'Tres pasitos: A - RE - PA' },
+        { id: 'fresa', word: 'FRESA', syllables: ['FRE', 'SA'], article: 'la', emoji: '🍓', sfx: 'pop', soundText: '¡Dulce!', tip: 'Sonríe: FRE - SA' },
+        { id: 'uvas', word: 'UVAS', syllables: ['U', 'VAS'], article: 'las', emoji: '🍇', sfx: 'pop', soundText: '¡Plop!', tip: 'Boca redondita: U - VAS' },
+        { id: 'galleta', word: 'GALLETA', syllables: ['GA', 'LLE', 'TA'], article: 'la', emoji: '🍪', sfx: 'crunch', soundText: '¡Croc, croc!', tip: 'Tres sílabas: GA - LLE - TA' }
+      ],
+      familia: [
+        { id: 'mama', word: 'MAMÁ', syllables: ['MA', 'MÁ'], article: 'a', emoji: '👩‍🍼', sfx: 'love', soundText: '¡Te amo mamá!', tip: 'Junta los labios: MA - MÁ' },
+        { id: 'papa', word: 'PAPÁ', syllables: ['PA', 'PÁ'], article: 'a', emoji: '👨‍👧', sfx: 'love', soundText: '¡Te amo papá!', tip: 'Explosiva suave: PA - PÁ' },
+        { id: 'hola', word: 'HOLA', syllables: ['HO', 'LA'], article: 'el saludo', emoji: '👋', sfx: 'chime', soundText: '¡Hola amigo!', tip: 'Saluda con la mano: HO - LA' },
+        { id: 'gracias', word: 'GRACIAS', syllables: ['GRA', 'CIAS'], article: 'la palabra', emoji: '🙏', sfx: 'sparkle', soundText: '¡Muchas gracias!', tip: 'Palabra mágica: GRA - CIAS' },
+        { id: 'dormir', word: 'DORMIR', syllables: ['DOR', 'MIR'], article: 'a', emoji: '😴', sfx: 'lullaby', soundText: '¡Shhh, a dormir!', tip: 'Suavecito: DOR - MIR' },
+        { id: 'comer', word: 'COMER', syllables: ['CO', 'MER'], article: 'a', emoji: '🍽️', sfx: 'pop', soundText: '¡Ñam, ñam!', tip: 'Abre la boca: CO - MER' },
+        { id: 'jugar', word: 'JUGAR', syllables: ['JU', 'GAR'], article: 'a', emoji: '🧸', sfx: 'boing', soundText: '¡Yuju!', tip: 'Alegre: JU - GAR' },
+        { id: 'amor', word: 'AMOR', syllables: ['A', 'MOR'], article: 'el', emoji: '❤️', sfx: 'love', soundText: '¡Un abrazo!', tip: 'Con cariño: A - MOR' }
+      ]
+    };
+
+    /* Colores alternos para las sílabas (facilita la segmentación visual) */
+    const SYLLABLE_COLORS = [
+      'bg-sky-100 text-sky-600 border-sky-300',
+      'bg-amber-100 text-amber-600 border-amber-300',
+      'bg-pink-100 text-pink-600 border-pink-300',
+      'bg-emerald-100 text-emerald-600 border-emerald-300'
+    ];
+
+    /* =========================================================================
+       2. CANCIONES INTERACTIVAS PARA EL RINCÓN MUSICAL
+       ========================================================================= */
+    const SONGS = [
+      {
+        title: 'La Ronda de las Vocales',
+        tempo: 1350,
+        items: [
+          { label: 'A', emoji: '🐝', lyric: '¡A, a, a! Salió la abeja A', speak: 'A... A... A... Abeja', note: 261.63 },
+          { label: 'E', emoji: '🐘', lyric: '¡E, e, e! Baila el elefante E', speak: 'E... E... E... Elefante', note: 293.66 },
+          { label: 'I', emoji: '🏝️', lyric: '¡I, i, i! Qué feliz estoy aquí', speak: 'I... I... I... Isla', note: 329.63 },
+          { label: 'O', emoji: '🐻', lyric: '¡O, o, o! El osito ya llegó', speak: 'O... O... O... Oso', note: 349.23 },
+          { label: 'U', emoji: '🍇', lyric: '¡U, u, u! Cantas tú y canto yo', speak: 'U... U... U... Uvas', note: 392.00 }
+        ]
+      },
+      {
+        title: 'Los Sonidos de los Animales',
+        tempo: 1550,
+        items: [
+          { label: 'GUAU', emoji: '🐶', lyric: 'El perrito hace ¡GUAU, GUAU!', speak: 'El perrito hace ¡Guau, guau!', note: 261.63 },
+          { label: 'MIAU', emoji: '🐱', lyric: 'El gatito hace ¡MIAU, MIAU!', speak: 'El gatito hace ¡Miau, miau!', note: 329.63 },
+          { label: 'MUUU', emoji: '🐮', lyric: 'La vaquita hace ¡MUUUU!', speak: 'La vaquita hace ¡Muuuu!', note: 392.00 },
+          { label: 'CUAC', emoji: '🦆', lyric: 'El patito hace ¡CUAC, CUAC!', speak: 'El patito hace ¡Cuac, cuac!', note: 440.00 },
+          { label: 'BEEE', emoji: '🐑', lyric: 'La ovejita hace ¡BEEEE!', speak: 'La ovejita hace ¡Beeee!', note: 523.25 }
+        ]
+      },
+      {
+        title: 'Canción de Sílabas Ma-Me-Mi-Mo-Mu',
+        tempo: 1400,
+        items: [
+          { label: 'MA', emoji: '👩‍🍼', lyric: 'MA - MA - MA, digo ¡MAMÁ!', speak: 'Ma... Ma... Ma... Mamá', note: 293.66 },
+          { label: 'ME', emoji: '🍎', lyric: 'ME - ME - ME, ¡qué rico es!', speak: 'Me... Me... Me... Mesa', note: 329.63 },
+          { label: 'MI', emoji: '🍯', lyric: 'MI - MI - MI, dulce miel para mí', speak: 'Mi... Mi... Mi... Miel', note: 369.99 },
+          { label: 'MO', emoji: '🐵', lyric: 'MO - MO - MO, salta el monito', speak: 'Mo... Mo... Mo... Mono', note: 392.00 },
+          { label: 'MU', emoji: '🐮', lyric: 'MU - MU - MU, canta la vaca Lulú', speak: 'Mu... Mu... Mu... Muñeca', note: 440.00 }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. ESTADO DE LA APLICACIÓN
+       ========================================================================= */
+    let currentMode = 'cards';
+    let currentCategory = 'animales';
+    let currentIndex = 0;
+    let voiceSpeed = 'normal'; // 'normal' (0.85 rate) | 'slow' (0.62 rate)
+    let soundEffectsEnabled = true;
+
+    // Estado Mini-juego
+    let gameTarget = null;
+    let gameOptions = [];
+    let gameScore = 0;
+    let gameLocked = false;
+
+    // Estado Música
+    let currentSongIndex = 0;
+    let isPlayingSong = false;
+    let songStepIndex = 0;
+    let songTimer = null;
+
+    // Referencia de AudioContext (Web Audio API)
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    /* =========================================================================
+       4. SINTETIZADOR DE EFECTOS Y MELODÍAS (WEB AUDIO API - SIN URL EXTERNAS)
+       ========================================================================= */
+    function playTone(freq, type = 'sine', duration = 0.25, delay = 0, volume = 0.22) {
+      if (!soundEffectsEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    function playCelebrationMelody() {
+      // Arpegio alegre Do - Mi - Sol - Do alto
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => {
+        playTone(n, 'triangle', 0.28, idx * 0.11, 0.25);
+      });
+    }
+
+    function playGentleTryAgainSound() {
+      // Dos notas suaves descendentes amigables
+      playTone(392.00, 'sine', 0.22, 0, 0.16);
+      playTone(329.63, 'sine', 0.30, 0.18, 0.16);
+    }
+
+    function playSynthesizedSfx(sfxType) {
+      if (!soundEffectsEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      switch (sfxType) {
+        case 'dog': // Dos ladridos cortos
+          playTone(260, 'sawtooth', 0.12, 0, 0.2);
+          playTone(310, 'sawtooth', 0.14, 0.22, 0.2);
+          break;
+        case 'cat': { // Maullido deslizante
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.2);
+          osc.frequency.exponentialRampToValueAtTime(380, ctx.currentTime + 0.55);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.58);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.6);
+          break;
+        }
+        case 'cow': // Mugido grave
+          playTone(135, 'sawtooth', 0.65, 0, 0.18);
+          break;
+        case 'duck': // Cuac cuac nasal
+          playTone(340, 'square', 0.13, 0, 0.14);
+          playTone(320, 'square', 0.15, 0.2, 0.14);
+          break;
+        case 'boing': { // Rebote pelota
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(180, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.35);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.4);
+          break;
+        }
+        case 'car': // Bocina pip-pip
+          playTone(440, 'square', 0.12, 0, 0.12);
+          playTone(440, 'square', 0.15, 0.18, 0.12);
+          break;
+        case 'love': // Campanita dulce
+          playTone(587.33, 'sine', 0.25, 0, 0.2);
+          playTone(880.00, 'sine', 0.4, 0.15, 0.2);
+          break;
+        default: // Destello mágico alegre
+          playTone(523.25, 'sine', 0.15, 0, 0.18);
+          playTone(659.25, 'sine', 0.15, 0.1, 0.18);
+          playTone(783.99, 'sine', 0.25, 0.2, 0.18);
+          break;
+      }
+    }
+
+    /* =========================================================================
+       5. SÍNTESIS DE VOZ EN ESPAÑOL (WEB SPEECH API)
+       ========================================================================= */
+    let spanishVoice = null;
+
+    function loadSpanishVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      // Priorizar voces en español latinoamericano o de España de buena calidad
+      spanishVoice =
+        voices.find(v => v.lang.includes('es-CO') || v.lang.includes('es-MX') || v.lang.includes('es-US')) ||
+        voices.find(v => v.lang.startsWith('es')) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadSpanishVoice();
+      window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
+    }
+
+    function speakText(text, customRate = null, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+      utterance.lang = spanishVoice ? spanishVoice.lang : 'es-ES';
+      if (spanishVoice) utterance.voice = spanishVoice;
+
+      // Tono ligeramente más cálido y amigable para niños
+      utterance.pitch = 1.12;
+      const baseRate = voiceSpeed === 'slow' ? 0.62 : 0.85;
+      utterance.rate = customRate !== null ? customRate : baseRate;
+
+      if (onEndCallback) {
+        utterance.onend = onEndCallback;
+        utterance.onerror = onEndCallback;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /* =========================================================================
+       6. LÓGICA DE TARJETAS INTERACTIVAS Y PRONUNCIACIÓN SILÁBICA
+       ========================================================================= */
+    function getCurrentItem() {
+      const list = VOCABULARY[currentCategory];
+      return list[currentIndex % list.length];
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      currentIndex = 0;
+
+      // Actualizar estilo visual de pestañas
+      const cats = ['animales', 'objetos', 'comida', 'familia'];
+      const activeColors = {
+        animales: 'bg-amber-400 text-white border-amber-300',
+        objetos: 'bg-sky-400 text-white border-sky-300',
+        comida: 'bg-emerald-400 text-white border-emerald-300',
+        familia: 'bg-rose-400 text-white border-rose-300'
+      };
+
+      cats.forEach(c => {
+        const btn = document.getElementById(`cat-${c}`);
+        if (c === cat) {
+          btn.className = `toy-btn shrink-0 px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 ${activeColors[c]}`;
+        } else {
+          btn.className = 'toy-btn shrink-0 bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold text-base flex items-center gap-2 border-2 border-slate-200';
+        }
+      });
+
+      renderCard(true);
+    }
+
+    function renderCard(autoSpeak = false) {
+      const list = VOCABULARY[currentCategory];
+      const item = getCurrentItem();
+
+      // Contador
+      document.getElementById('cardCounter').textContent = `${currentIndex + 1} / ${list.length}`;
+      document.getElementById('soundLabel').textContent = item.soundText;
+      document.getElementById('phoneticTip').textContent = item.tip;
+
+      // Visual grande con animación
+      const visualEl = document.getElementById('cardVisual');
+      visualEl.innerHTML = `<span class="text-[115px] sm:text-[145px] leading-none drop-shadow-md">${item.emoji}</span>`;
+      visualEl.classList.remove('animate-pop');
+      void visualEl.offsetWidth; // Reiniciar animación
+      visualEl.classList.add('animate-pop');
+
+      // Renderizar sílabas individuales tocables
+      const sylContainer = document.getElementById('syllablesDisplay');
+      sylContainer.innerHTML = '';
+      item.syllables.forEach((syl, idx) => {
+        const colorClass = SYLLABLE_COLORS[idx % SYLLABLE_COLORS.length];
+        const span = document.createElement('button');
+        span.type = 'button';
+        span.id = `syl-pill-${idx}`;
+        span.textContent = syl;
+        span.className = `px-3.5 py-1.5 rounded-2xl border-b-4 transition-transform active:scale-95 ${colorClass}`;
+        span.onclick = (e) => {
+          e.stopPropagation();
+          highlightSyllable(idx);
+          speakText(syl, 0.72);
+        };
+        sylContainer.appendChild(span);
+
+        // Separador de punto entre sílabas
+        if (idx < item.syllables.length - 1) {
+          const dot = document.createElement('span');
+          dot.textContent = '•';
+          dot.className = 'text-slate-300 text-2xl sm:text-3xl font-black';
+          sylContainer.appendChild(dot);
+        }
+      });
+
+      // Renderizar tira de miniaturas
+      renderThumbnails();
+
+      if (autoSpeak) {
+        setTimeout(() => speakFullWord(), 180);
+      }
+    }
+
+    function renderThumbnails() {
+      const list = VOCABULARY[currentCategory];
+      const strip = document.getElementById('thumbnailStrip');
+      strip.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        const isSelected = idx === currentIndex;
+        btn.className = `shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-all ${
+          isSelected
+            ? 'bg-amber-300 border-2 border-amber-500 scale-110 shadow-md'
+            : 'bg-white/80 border border-slate-200 opacity-80 hover:opacity-100'
+        }`;
+        btn.textContent = item.emoji;
+        btn.onclick = () => {
+          currentIndex = idx;
+          renderCard(true);
+        };
+        strip.appendChild(btn);
+      });
+    }
+
+    function highlightSyllable(idx) {
+      const item = getCurrentItem();
+      item.syllables.forEach((_, i) => {
+        const el = document.getElementById(`syl-pill-${i}`);
+        if (!el) return;
+        if (i === idx) {
+          el.classList.add('scale-115', 'ring-4', 'ring-amber-400');
+        } else {
+          el.classList.remove('scale-115', 'ring-4', 'ring-amber-400');
+        }
+      });
+    }
+
+    function clearSyllableHighlights() {
+      const item = getCurrentItem();
+      item.syllables.forEach((_, i) => {
+        const el = document.getElementById(`syl-pill-${i}`);
+        if (el) el.classList.remove('scale-115', 'ring-4', 'ring-amber-400');
+      });
+    }
+
+    function speakFullWord() {
+      const item = getCurrentItem();
+      const card = document.getElementById('flashcard');
+      const visualEl = document.getElementById('cardVisual');
+
+      card.classList.add('speaking-glow');
+      visualEl.classList.remove('animate-pop');
+      void visualEl.offsetWidth;
+      visualEl.classList.add('animate-pop');
+
+      speakText(item.word, null, () => {
+        card.classList.remove('speaking-glow');
+      });
+    }
+
+    function playItemSoundEffect() {
+      const item = getCurrentItem();
+      playSynthesizedSfx(item.sfx);
+      const visualEl = document.getElementById('cardVisual');
+      visualEl.classList.remove('animate-pop');
+      void visualEl.offsetWidth;
+      visualEl.classList.add('animate-pop');
+    }
+
+    function speakBySyllables() {
+      const item = getCurrentItem();
+      const syllables = item.syllables;
+      let step = 0;
+
+      function nextSyllableStep() {
+        if (step < syllables.length) {
+          highlightSyllable(step);
+          speakText(syllables[step], 0.65, () => {
+            step++;
+            setTimeout(nextSyllableStep, 280);
+          });
+        } else {
+          // Al terminar las sílabas, pronuncia la palabra completa unida
+          clearSyllableHighlights();
+          setTimeout(() => {
+            speakFullWord();
+          }, 250);
+        }
+      }
+
+      nextSyllableStep();
+    }
+
+    function nextCard() {
+      const list = VOCABULARY[currentCategory];
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCard(true);
+    }
+
+    function prevCard() {
+      const list = VOCABULARY[currentCategory];
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderCard(true);
+    }
+
+    /* =========================================================================
+       7. MODO MINI-JUEGO: "¿DÓNDE ESTÁ...?"
+       ========================================================================= */
+    function getAllItemsFlat() {
+      return [
+        ...VOCABULARY.animales,
+        ...VOCABULARY.objetos,
+        ...VOCABULARY.comida,
+        ...VOCABULARY.familia
+      ];
+    }
+
+    function startNewGameRound() {
+      gameLocked = false;
+      const allItems = getAllItemsFlat();
+      // Mezclar y elegir 3 distintos
+      const shuffled = [...allItems].sort(() => Math.random() - 0.5);
+      gameOptions = shuffled.slice(0, 3);
+      gameTarget = gameOptions[Math.floor(Math.random() * gameOptions.length)];
+
+      // Actualizar texto en pantalla
+      const promptEl = document.getElementById('gamePromptText');
+      promptEl.innerHTML = `¡Toca ${gameTarget.article} <span class="text-amber-500 underline decoration-wavy">${gameTarget.word}</span>!`;
+
+      const feedbackEl = document.getElementById('gameFeedback');
+      feedbackEl.textContent = 'Escucha con atención y toca el dibujo';
+      feedbackEl.className = 'text-base sm:text-lg font-bold text-sky-600 min-h-[28px]';
+
+      // Renderizar las 3 tarjetas grandes
+      const grid = document.getElementById('gameOptionsGrid');
+      grid.innerHTML = '';
+
+      gameOptions.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'toy-btn bg-sky-50 hover:bg-amber-50 border-4 border-sky-200 rounded-3xl p-5 flex flex-col items-center justify-center gap-2 transition-all';
+        btn.innerHTML = `
+          <span class="text-7xl sm:text-8xl leading-none">${opt.emoji}</span>
+          <span class="text-xl sm:text-2xl font-black text-slate-700">${opt.word}</span>
+        `;
+        btn.onclick = () => handleGameChoice(opt, btn);
+        grid.appendChild(btn);
+      });
+
+      setTimeout(() => repeatGamePrompt(), 250);
+    }
+
+    function repeatGamePrompt() {
+      if (!gameTarget) return;
+      speakText(`¡Toca ${gameTarget.article} ${gameTarget.word}!`);
+    }
+
+    function handleGameChoice(selected, btnElement) {
+      if (gameLocked) return;
+
+      if (selected.id === gameTarget.id) {
+        gameLocked = true;
+        gameScore++;
+        document.getElementById('gameScore').textContent = gameScore;
+
+        btnElement.classList.remove('bg-sky-50', 'border-sky-200');
+        btnElement.classList.add('bg-emerald-100', 'border-emerald-400', 'animate-pop');
+
+        const feedbackEl = document.getElementById('gameFeedback');
+        feedbackEl.textContent = `🎉 ¡Muy bien! ¡Es ${gameTarget.article} ${gameTarget.word}!`;
+        feedbackEl.className = 'text-lg sm:text-xl font-black text-emerald-600 min-h-[28px]';
+
+        playCelebrationMelody();
+        spawnConfetti();
+        speakText(`¡Muy bien! ${gameTarget.word}`, null, () => {
+          setTimeout(() => startNewGameRound(), 1100);
+        });
+      } else {
+        // Refuerzo positivo sin frustración
+        btnElement.classList.add('opacity-60', 'border-rose-300', 'bg-rose-50');
+        const feedbackEl = document.getElementById('gameFeedback');
+        feedbackEl.textContent = `Ese es ${selected.word}. ¡Inténtalo otra vez, tú puedes!`;
+        feedbackEl.className = 'text-base sm:text-lg font-bold text-amber-600 min-h-[28px]';
+
+        playGentleTryAgainSound();
+        speakText(`Ese es ${selected.word}. ¡Inténtalo otra vez! Toca ${gameTarget.article} ${gameTarget.word}`);
+      }
+    }
+
+    function spawnConfetti() {
+      const colors = ['#FBBF24', '#38BDF8', '#34D399', '#F472B6', '#A78BFA'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-15px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (1.5 + Math.random() * 1.2) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2800);
+      }
+    }
+
+    /* =========================================================================
+       8. RINCÓN MUSICAL Y KARAOKE INTERACTIVO
+       ========================================================================= */
+    function selectSong(idx) {
+      stopSongPlayback();
+      currentSongIndex = idx;
+
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`song-btn-${i}`);
+        if (i === idx) {
+          btn.className = 'toy-btn bg-pink-400 text-white border-2 border-pink-300 rounded-2xl p-3 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1';
+        } else {
+          btn.className = 'toy-btn bg-white text-slate-700 border-2 border-slate-200 rounded-2xl p-3 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1';
+        }
+      });
+
+      renderSongStage();
+    }
+
+    function renderSongStage() {
+      const song = SONGS[currentSongIndex];
+      document.getElementById('songTitle').textContent = song.title;
+      document.getElementById('songLyricBanner').textContent = '¡Toca una tarjeta o presiona Cantar!';
+
+      const container = document.getElementById('karaokeContainer');
+      container.innerHTML = '';
+
+      song.items.forEach((item, idx) => {
+        const card = document.createElement('button');
+        card.id = `karaoke-item-${idx}`;
+        card.className = 'toy-btn bg-amber-50 hover:bg-amber-100 border-4 border-amber-200 rounded-3xl p-3 flex flex-col items-center justify-center gap-1 transition-all';
+        card.innerHTML = `
+          <span class="text-4xl sm:text-5xl">${item.emoji}</span>
+          <span class="text-xl sm:text-2xl font-black text-pink-600">${item.label}</span>
+        `;
+        card.onclick = () => {
+          stopSongPlayback();
+          activateKaraokeStep(idx);
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function activateKaraokeStep(idx) {
+      const song = SONGS[currentSongIndex];
+      const item = song.items[idx];
+
+      // Iluminar bloque activo
+      song.items.forEach((_, i) => {
+        const el = document.getElementById(`karaoke-item-${i}`);
+        if (!el) return;
+        if (i === idx) {
+          el.classList.add('bg-pink-100', 'border-pink-400', 'scale-105', 'animate-pop');
+        } else {
+          el.classList.remove('bg-pink-100', 'border-pink-400', 'scale-105', 'animate-pop');
+        }
+      });
+
+      document.getElementById('songLyricBanner').textContent = item.lyric;
+      playTone(item.note, 'triangle', 0.35, 0, 0.24);
+      speakText(item.speak, 0.82);
+    }
+
+    function togglePlaySong() {
+      if (isPlayingSong) {
+        stopSongPlayback();
+      } else {
+        startSongPlayback();
+      }
+    }
+
+    function startSongPlayback() {
+      isPlayingSong = true;
+      songStepIndex = 0;
+      document.getElementById('playSongIcon').textContent = '⏹️';
+      document.getElementById('playSongLabel').textContent = 'Parar';
+
+      const song = SONGS[currentSongIndex];
+
+      function playStep() {
+        if (!isPlayingSong) return;
+        activateKaraokeStep(songStepIndex);
+        songStepIndex = (songStepIndex + 1) % song.items.length;
+        songTimer = setTimeout(playStep, song.tempo + 900);
+      }
+
+      playStep();
+    }
+
+    function stopSongPlayback() {
+      isPlayingSong = false;
+      if (songTimer) clearTimeout(songTimer);
+      document.getElementById('playSongIcon').textContent = '▶️';
+      document.getElementById('playSongLabel').textContent = 'Cantar';
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    /* =========================================================================
+       9. NAVEGACIÓN ENTRE MODOS Y CONTROL PARENTAL PROTEGIDO
+       ========================================================================= */
+    function switchMode(mode) {
+      currentMode = mode;
+      stopSongPlayback();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      const modes = ['cards', 'game', 'music'];
+      const modeColors = {
+        cards: 'bg-sky-400 text-white border-sky-300',
+        game: 'bg-amber-400 text-white border-amber-300',
+        music: 'bg-pink-400 text-white border-pink-300'
+      };
+
+      modes.forEach(m => {
+        const sec = document.getElementById(`section-${m}`);
+        const navBtn = document.getElementById(`nav-${m}`);
+
+        if (m === mode) {
+          sec.classList.remove('hidden');
+          sec.classList.add('flex');
+          navBtn.className = `toy-btn rounded-3xl py-2.5 px-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-2 font-bold text-base sm:text-lg ${modeColors[m]}`;
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex');
+          navBtn.className = 'toy-btn bg-white text-slate-700 rounded-3xl py-2.5 px-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-2 border-slate-200 font-bold text-base sm:text-lg';
+        }
+      });
+
+      if (mode === 'game') {
+        startNewGameRound();
+      } else if (mode === 'music') {
+        renderSongStage();
+      }
+    }
+
+    // Protección parental: mantener presionado 1.5 segundos o doble toque rápido
+    const parentalBtn = document.getElementById('parentalBtn');
+    const parentalProgress = document.getElementById('parentalProgress');
+    let holdTimer = null;
+    let lastTapTime = 0;
+
+    function startParentalHold(e) {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastTapTime < 350) {
+        openParentalModal();
+        return;
+      }
+      lastTapTime = now;
+
+      parentalProgress.style.transition = 'width 1.4s linear';
+      parentalProgress.style.width = '100%';
+
+      holdTimer = setTimeout(() => {
+        openParentalModal();
+        resetParentalHold();
+      }, 1400);
+    }
+
+    function resetParentalHold() {
+      if (holdTimer) clearTimeout(holdTimer);
+      parentalProgress.style.transition = 'width 0.15s ease';
+      parentalProgress.style.width = '0%';
+    }
+
+    parentalBtn.addEventListener('mousedown', startParentalHold);
+    parentalBtn.addEventListener('touchstart', startParentalHold);
+    parentalBtn.addEventListener('mouseup', resetParentalHold);
+    parentalBtn.addEventListener('mouseleave', resetParentalHold);
+    parentalBtn.addEventListener('touchend', resetParentalHold);
+
+    function openParentalModal() {
+      const modal = document.getElementById('parentalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeParentalModal() {
+      const modal = document.getElementById('parentalModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setVoiceSpeed(speed) {
+      voiceSpeed = speed;
+      const btnNormal = document.getElementById('speed-normal');
+      const btnSlow = document.getElementById('speed-slow');
+
+      if (speed === 'normal') {
+        btnNormal.className = 'py-2.5 px-3 rounded-xl font-bold border-2 border-sky-400 bg-sky-50 text-sky-700';
+        btnSlow.className = 'py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600';
+      } else {
+        btnSlow.className = 'py-2.5 px-3 rounded-xl font-bold border-2 border-sky-400 bg-sky-50 text-sky-700';
+        btnNormal.className = 'py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600';
+      }
+    }
+
+    function toggleAudioEffects() {
+      soundEffectsEnabled = !soundEffectsEnabled;
+      const btn = document.getElementById('toggleSoundBtn');
+      if (soundEffectsEnabled) {
+        btn.textContent = 'Activado';
+        btn.className = 'bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-xl';
+      } else {
+        btn.textContent = 'Silenciado';
+        btn.className = 'bg-slate-400 text-white font-bold px-4 py-1.5 rounded-xl';
+      }
+    }
+
+    // Soporte para gestos táctiles (deslizar tarjetas izquierda/derecha)
+    let touchStartX = 0;
+    const flashcardEl = document.getElementById('flashcard');
+    flashcardEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    flashcardEl.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 55) {
+        if (diff > 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // Inicialización al cargar la página
+    window.onload = function () {
+      renderCard(false);
+    };
+  </script>
+</body>
+</html>
