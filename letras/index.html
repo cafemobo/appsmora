@@ -1,150 +1,28 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MoraLetras — Aprende Letras y Sílabas</title>
-  
-  <!-- Tailwind CSS para diseño limpio, responsivo y adaptable -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Tipografías redondeadas amigables para lectura infantil -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-
-  <style>
-    /* Configuración base y prevención de selección accidental en pantalla táctil */
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #fdf4ff 0%, #eff6ff 50%, #fefce8 100%);
-      min-height: 100dvh;
-      margin: 0;
-      overflow-x: hidden;
-      color: #1e293b;
-    }
-
-    .font-kids {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-    }
-
-    /* Botones táctiles con efecto 3D infantil */
-    .btn-3d {
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
-    }
-    .btn-3d:active {
-      transform: translateY(4px) scale(0.97);
-    }
-
-    /* Animaciones de fusión de sílabas */
-    @keyframes popBounce {
-      0% { transform: scale(0.75); opacity: 0.4; }
-      60% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    @keyframes pulseSpeaker {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5); }
-      70% { box-shadow: 0 0 0 16px rgba(244, 63, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
-    }
-
-    @keyframes gentleShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      50% { transform: translateX(8px); }
-      75% { transform: translateX(-5px); }
-    }
-
-    .animate-pop {
-      animation: popBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    .animate-float {
-      animation: floatSlow 3s ease-in-out infinite;
-    }
-
-    .animate-speaker {
-      animation: pulseSpeaker 1.5s infinite;
-    }
-
-    .animate-shake {
-      animation: gentleShake 0.4s ease-in-out;
-    }
-
-    /* Lienzo de confeti sobre toda la pantalla sin bloquear toques */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 50;
-    }
-  </style>
-</head>
-<body class="flex flex-col justify-between">
-
-  <!-- Canvas para celebración con estrellas y confeti -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Barra superior discreta y amigable -->
-  <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-1 flex items-center justify-between gap-2">
-    <!-- Botón discreto para regresar al portal principal -->
-    <a href="../" 
-       aria-label="Volver al portal"
-       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/80 hover:bg-white text-slate-600 text-xs sm:text-sm font-bold shadow-sm border border-slate-200/80 transition active:scale-95">
-      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span>Portal</span>
-    </a>
-
-    <!-- Título de la app -->
-    <div class="flex items-center gap-2">
-      <span class="text-2xl sm:text-3xl">🌈</span>
-      <h1 class="font-kids text-xl sm:text-2xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 bg-clip-text text-transparent">
-        MoraLetras
-      </h1>
-    </div>
-
-    <!-- Contador visual de estrellas ganadas -->
-    <div id="star-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-amber-100 border-2 border-amber-300 shadow-sm">
-      <span class="text-xl leading-none">⭐</span>
-      <span id="star-count" class="font-kids text-lg font-bold text-amber-700">0</span>
-    </div>
-  </header>
-
-  <!-- Navegación principal por modos de juego (Pestañas grandes táctiles) -->
+<!-- Navegación principal por modos de juego (4 pestañas grandes táctiles) -->
   <nav class="w-full max-w-3xl mx-auto px-3 py-2">
-    <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-white/70 backdrop-blur-sm p-1.5 rounded-3xl shadow-sm border border-white">
+    <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 bg-white/70 backdrop-blur-sm p-1.5 rounded-3xl shadow-sm border border-white">
       <button onclick="switchMode('explore')" id="tab-explore"
-        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base transition-colors bg-pink-500 text-white shadow-md">
+        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors bg-pink-500 text-white shadow-md">
         <span class="text-xl sm:text-2xl">🔤</span>
         <span>Letras</span>
       </button>
 
       <button onclick="switchMode('syllables')" id="tab-syllables"
-        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base transition-colors text-slate-600 hover:bg-purple-50">
+        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors text-slate-600 hover:bg-purple-50">
         <span class="text-xl sm:text-2xl">🧩</span>
         <span>Sílabas</span>
       </button>
 
       <button onclick="switchMode('game')" id="tab-game"
-        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base transition-colors text-slate-600 hover:bg-amber-50">
+        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors text-slate-600 hover:bg-amber-50">
         <span class="text-xl sm:text-2xl">🎯</span>
-        <span>¡A Jugar!</span>
+        <span>Juegos</span>
+      </button>
+
+      <button onclick="switchMode('numbers')" id="tab-numbers"
+        class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors text-slate-600 hover:bg-emerald-50">
+        <span class="text-xl sm:text-2xl">🔢</span>
+        <span>Números</span>
       </button>
     </div>
   </nav>
@@ -160,12 +38,12 @@
       <!-- Selector Vocales vs Consonantes -->
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="setExploreGroup('vowels')" id="btn-group-vowels"
-          class="btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-sky-500 text-white shadow-[0_4px_0_#0284c7]">
+          class="btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-sky-500 text-white shadow-[0_4px_0_#0284c7]">
           🅰️ Vocales (A E I O U)
         </button>
         <button onclick="setExploreGroup('consonants')" id="btn-group-consonants"
-          class="btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]">
-          🧸 Consonantes
+          class="btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]">
+          🧸 Consonantes (18)
         </button>
       </div>
 
@@ -185,66 +63,82 @@
         <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-10 pt-2">
           <!-- Mayúscula y minúscula -->
           <div onclick="speakCurrentExplore()" class="cursor-pointer flex items-baseline gap-3 select-none">
-            <span id="explore-upper" class="font-kids text-7xl sm:text-8xl font-bold text-pink-500 drop-shadow-sm">A</span>
-            <span id="explore-lower" class="font-kids text-6xl sm:text-7xl font-bold text-purple-500">a</span>
+            <span id="explore-upper" class="font-kids text-6xl sm:text-8xl font-bold text-pink-500 drop-shadow-sm">A</span>
+            <span id="explore-lower" class="font-kids text-5xl sm:text-7xl font-bold text-purple-500">a</span>
           </div>
 
           <!-- Emoji grande ilustrativo -->
-          <div onclick="speakCurrentExplore()" class="cursor-pointer animate-float text-7xl sm:text-8xl filter drop-shadow-md" id="explore-emoji">
+          <div onclick="speakCurrentExplore()" class="cursor-pointer animate-float text-6xl sm:text-8xl filter drop-shadow-md" id="explore-emoji">
             🐝
           </div>
         </div>
 
         <!-- Palabra destacada con letra inicial resaltada -->
-        <div onclick="speakCurrentExplore()" class="cursor-pointer bg-amber-50 border-2 border-amber-200 px-6 py-2.5 rounded-2xl text-center">
-          <p id="explore-word" class="font-kids text-3xl sm:text-4xl font-bold tracking-wide text-slate-700">
+        <div onclick="speakCurrentExplore()" class="cursor-pointer bg-amber-50 border-2 border-amber-200 px-6 py-2 rounded-2xl text-center">
+          <p id="explore-word" class="font-kids text-2xl sm:text-4xl font-bold tracking-wide text-slate-700">
             <span class="text-pink-500 underline decoration-4 decoration-pink-300">A</span>beja
           </p>
         </div>
       </div>
 
       <!-- Teclado / Cuadrícula de letras grandes para tocar -->
-      <div id="explore-grid" class="grid grid-cols-5 gap-2 sm:gap-3 pt-1">
+      <div id="explore-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 sm:gap-2.5 pt-1">
         <!-- Se llena dinámicamente con JS -->
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- MODO 2: FÁBRICA DE SÍLABAS (CONSONANTE + VOCAL)           -->
+    <!-- MODO 2: FÁBRICA DE SÍLABAS (AMPLIADO)                     -->
     <!-- ========================================================= -->
-    <section id="view-syllables" class="hidden flex-1 flex flex-col gap-3">
+    <section id="view-syllables" class="hidden flex-1 flex flex-col gap-2.5">
       
+      <!-- Filtro rápido de grupos de sílabas -->
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+        <button onclick="setSyllableGroup('basic')" id="syl-grp-basic"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-sm bg-purple-600 text-white shadow-[0_3px_0_#4c1d95]">
+          ⭐ Básicas
+        </button>
+        <button onclick="setSyllableGroup('more')" id="syl-grp-more"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-sm bg-white text-slate-600 border-2 border-purple-200 shadow-[0_3px_0_#e9d5ff]">
+          🚀 Más Letras
+        </button>
+        <button onclick="setSyllableGroup('special')" id="syl-grp-special"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-sm bg-white text-slate-600 border-2 border-purple-200 shadow-[0_3px_0_#e9d5ff]">
+          ✨ Especiales
+        </button>
+      </div>
+
       <!-- Escenario de fusión de sílabas -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-purple-200 flex flex-col items-center gap-3 relative">
+      <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-lg border-4 border-purple-200 flex flex-col items-center gap-2.5 relative">
         
         <!-- Botón de repetir sonido de la sílaba -->
         <button onclick="speakCurrentSyllable()" aria-label="Escuchar sílaba"
-          class="btn-3d animate-speaker absolute top-3 right-3 w-14 h-14 rounded-full bg-purple-500 hover:bg-purple-600 text-white flex items-center justify-center shadow-[0_4px_0_#6b21a8]">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          class="btn-3d animate-speaker absolute top-3 right-3 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-purple-500 hover:bg-purple-600 text-white flex items-center justify-center shadow-[0_4px_0_#6b21a8]">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
           </svg>
         </button>
 
         <!-- Ecuación visual animada: Consonante + Vocal = Sílaba -->
-        <div class="flex items-center justify-center gap-2 sm:gap-3 pt-1">
-          <div id="syl-part-c" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center font-kids text-3xl sm:text-4xl font-bold text-sky-600">
+        <div class="flex items-center justify-center gap-1.5 sm:gap-3 pt-1 pr-10 sm:pr-0">
+          <div id="syl-part-c" class="px-2.5 min-w-[3.2rem] h-13 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center font-kids text-2xl sm:text-4xl font-bold text-sky-600">
             M
           </div>
-          <span class="font-kids text-2xl sm:text-3xl font-bold text-slate-400">+</span>
-          <div id="syl-part-v" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pink-100 border-2 border-pink-300 flex items-center justify-center font-kids text-3xl sm:text-4xl font-bold text-pink-600">
+          <span class="font-kids text-xl sm:text-3xl font-bold text-slate-400">+</span>
+          <div id="syl-part-v" class="w-12 h-13 sm:w-16 sm:h-16 rounded-2xl bg-pink-100 border-2 border-pink-300 flex items-center justify-center font-kids text-2xl sm:text-4xl font-bold text-pink-600">
             A
           </div>
-          <span class="font-kids text-2xl sm:text-3xl font-bold text-slate-400">=</span>
+          <span class="font-kids text-xl sm:text-3xl font-bold text-slate-400">=</span>
           <div id="syl-result-box" onclick="speakCurrentSyllable()"
-            class="cursor-pointer px-5 h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white flex items-center justify-center font-kids text-4xl sm:text-5xl font-bold shadow-md">
+            class="cursor-pointer px-4 sm:px-5 h-14 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white flex items-center justify-center font-kids text-3xl sm:text-5xl font-bold shadow-md">
             MA
           </div>
         </div>
 
         <!-- Ejemplo ilustrado de la sílaba formada -->
-        <div onclick="speakCurrentSyllable()" class="cursor-pointer flex items-center gap-4 bg-purple-50 border-2 border-purple-200 px-5 py-2 rounded-2xl w-full justify-center">
-          <span id="syl-emoji" class="text-5xl sm:text-6xl animate-float">👩</span>
+        <div onclick="speakCurrentSyllable()" class="cursor-pointer flex items-center gap-4 bg-purple-50 border-2 border-purple-200 px-4 py-2 rounded-2xl w-full justify-center">
+          <span id="syl-emoji" class="text-4xl sm:text-6xl animate-float">👩</span>
           <div class="text-left">
             <p id="syl-word" class="font-kids text-2xl sm:text-3xl font-bold text-slate-700">
               <span class="text-purple-600">Ma</span>má
@@ -255,68 +149,234 @@
       </div>
 
       <!-- Selectores interactivos: Izquierda Consonantes / Derecha Vocales -->
-      <div class="grid grid-cols-12 gap-2.5 flex-1">
+      <div class="grid grid-cols-12 gap-2 flex-1">
         <!-- Columna Consonantes (7 cols) -->
-        <div class="col-span-7 bg-sky-50/90 p-2.5 rounded-3xl border-2 border-sky-200 flex flex-col">
-          <span class="text-center font-kids text-xs sm:text-sm font-bold text-sky-700 mb-2">1. Elige una letra</span>
-          <div id="syl-consonants-grid" class="grid grid-cols-4 gap-2 flex-1">
+        <div class="col-span-7 bg-sky-50/90 p-2 rounded-3xl border-2 border-sky-200 flex flex-col">
+          <span class="text-center font-kids text-xs sm:text-sm font-bold text-sky-700 mb-1.5">1. Elige letra</span>
+          <div id="syl-consonants-grid" class="grid grid-cols-4 gap-1.5 flex-1">
             <!-- Botones de consonantes -->
           </div>
         </div>
 
         <!-- Columna Vocales (5 cols) -->
-        <div class="col-span-5 bg-pink-50/90 p-2.5 rounded-3xl border-2 border-pink-200 flex flex-col">
-          <span class="text-center font-kids text-xs sm:text-sm font-bold text-pink-700 mb-2">2. Elige vocal</span>
-          <div id="syl-vowels-grid" class="grid grid-cols-2 gap-2 flex-1">
+        <div class="col-span-5 bg-pink-50/90 p-2 rounded-3xl border-2 border-pink-200 flex flex-col">
+          <span class="text-center font-kids text-xs sm:text-sm font-bold text-pink-700 mb-1.5">2. Elige vocal</span>
+          <div id="syl-vowels-grid" class="grid grid-cols-2 gap-1.5 flex-1">
             <!-- Botones de vocales -->
           </div>
         </div>
       </div>
 
-      <!-- Fila rápida de las 5 sílabas de la consonante activa -->
-      <div class="bg-white/80 p-2 rounded-2xl border border-purple-100">
-        <div id="syl-quick-strip" class="grid grid-cols-5 gap-2">
+      <!-- Fila rápida de las sílabas disponibles de la consonante activa -->
+      <div class="bg-white/90 p-2 rounded-2xl border border-purple-100">
+        <div id="syl-quick-strip" class="grid grid-cols-5 gap-1.5">
           <!-- Ej: MA, ME, MI, MO, MU -->
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- MODO 3: ¡A JUGAR! (MINI-JUEGO DE ESCUCHA Y RECONOCIMIENTO) -->
+    <!-- MODO 3: JUEGOS (2 MINIJUEGOS INTERACTIVOS)                -->
     <!-- ========================================================= -->
-    <section id="view-game" class="hidden flex-1 flex flex-col justify-between gap-4">
+    <section id="view-game" class="hidden flex-1 flex flex-col gap-3">
       
-      <!-- Panel de instrucción auditiva -->
-      <div class="bg-white rounded-3xl p-5 shadow-lg border-4 border-amber-300 flex flex-col items-center text-center gap-3">
-        <div class="flex items-center gap-2">
+      <!-- Selector de Minijuego -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="switchSubGame('sound')" id="btn-subgame-sound"
+          class="btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-amber-400 text-amber-950 shadow-[0_4px_0_#d97706] flex items-center justify-center gap-1.5">
+          <span>🔊</span>
+          <span>Encuentra el Sonido</span>
+        </button>
+        <button onclick="switchSubGame('hangman')" id="btn-subgame-hangman"
+          class="btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-amber-200 shadow-[0_4px_0_#fde68a] flex items-center justify-center gap-1.5">
+          <span>✏️</span>
+          <span>Completa la Palabra</span>
+        </button>
+      </div>
+
+      <!-- SUBJUEGO A: ENCUENTRA EL SONIDO (ORIGINAL MEJORADO) -->
+      <div id="subgame-sound-view" class="flex-1 flex flex-col justify-between gap-3">
+        <!-- Panel de instrucción auditiva -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-amber-300 flex flex-col items-center text-center gap-2.5">
           <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-kids text-xs sm:text-sm font-bold">
             Escucha con atención
           </span>
+
+          <h2 id="game-prompt-text" class="font-kids text-2xl sm:text-3xl font-bold text-slate-700">
+            ¿Dónde está la sílaba <span class="text-pink-500">MA</span>?
+          </h2>
+
+          <button onclick="repeatGameQuestion()"
+            class="btn-3d animate-speaker inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-kids font-bold text-base sm:text-lg shadow-[0_5px_0_#d97706]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <span>Escuchar otra vez</span>
+          </button>
+
+          <p id="game-feedback" class="min-h-[1.75rem] font-kids text-base sm:text-xl font-bold text-purple-600">
+            ¡Toca la tarjeta correcta!
+          </p>
         </div>
 
-        <h2 id="game-prompt-text" class="font-kids text-2xl sm:text-3xl font-bold text-slate-700">
-          ¿Dónde está la sílaba <span class="text-pink-500">MA</span>?
-        </h2>
+        <!-- Cuadrícula de 4 opciones grandes -->
+        <div id="game-options-grid" class="grid grid-cols-2 gap-3 sm:gap-4 flex-1 min-h-[200px]">
+          <!-- Tarjetas generadas dinámicamente -->
+        </div>
+      </div>
 
-        <!-- Botón gigante para volver a escuchar la pregunta -->
-        <button onclick="repeatGameQuestion()"
-          class="btn-3d animate-speaker inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-kids font-bold text-lg sm:text-xl shadow-[0_5px_0_#d97706]">
+      <!-- SUBJUEGO B: COMPLETA LA PALABRA (ESTILO AHORCADO AMIGABLE) -->
+      <div id="subgame-hangman-view" class="hidden flex-1 flex flex-col justify-between gap-2.5">
+        
+        <!-- Tarjeta superior: Dificultad, Imagen, Huecos de letras y Audio -->
+        <div class="bg-white rounded-3xl p-3.5 sm:p-5 shadow-lg border-4 border-sky-300 flex flex-col items-center gap-2.5 relative">
+          
+          <!-- Fila superior: Selector Fácil/Reto y botón Nueva Palabra -->
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+              <button onclick="setHangmanDifficulty('easy')" id="hm-diff-easy"
+                class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow-sm transition">
+                🌟 Fácil
+              </button>
+              <button onclick="setHangmanDifficulty('challenge')" id="hm-diff-challenge"
+                class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold text-slate-600 transition">
+                🏆 Reto
+              </button>
+            </div>
+
+            <button onclick="startNewHangmanRound()"
+              class="btn-3d px-3 py-1.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-kids text-xs sm:text-sm font-bold flex items-center gap-1">
+              <span>🔄</span>
+              <span>Otra palabra</span>
+            </button>
+          </div>
+
+          <!-- Imagen protagonista + Botones de escucha -->
+          <div class="flex items-center justify-center gap-4 sm:gap-6 my-1">
+            <div onclick="speakHangmanWord()" id="hm-emoji"
+              class="cursor-pointer text-6xl sm:text-7xl animate-float filter drop-shadow-md select-none">
+              🪵
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <button onclick="speakHangmanWord()"
+                class="btn-3d animate-speaker px-4 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-kids font-bold text-sm sm:text-base shadow-[0_4px_0_#0369a1] flex items-center gap-2">
+                <span>🔊</span>
+                <span>Escuchar palabra</span>
+              </button>
+              <button onclick="giveHangmanHint()"
+                class="btn-3d px-4 py-1.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-kids font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                <span>💡</span>
+                <span>Pista de letra</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Casillas de la palabra (ej. P _ _ _) -->
+          <div id="hm-slots-container" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 py-1">
+            <!-- Casillas generadas dinámicamente -->
+          </div>
+
+          <!-- Mensaje de ánimo -->
+          <p id="hm-feedback" class="min-h-[1.5rem] text-center font-kids text-base sm:text-lg font-bold text-sky-600">
+            ¡Toca las letras de abajo para completar la palabra!
+          </p>
+        </div>
+
+        <!-- Teclado táctil grande con letras candidatas -->
+        <div class="bg-white/85 p-2.5 sm:p-3 rounded-3xl border-2 border-sky-200 shadow-sm">
+          <div id="hm-keyboard-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2">
+            <!-- Botones de letras generados dinámicamente -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 4: NÚMEROS DEL 1 AL 100 (ESPAÑOL / INGLÉS)           -->
+    <!-- ========================================================= -->
+    <section id="view-numbers" class="hidden flex-1 flex flex-col gap-2.5">
+      
+      <!-- Selector de Idioma (Español / Inglés / Ambos) -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setNumberLang('es')" id="btn-num-lang-es"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-base bg-emerald-500 text-white shadow-[0_4px_0_#047857] flex items-center justify-center gap-1.5">
+          <span>🇪🇸</span>
+          <span>Español</span>
+        </button>
+        <button onclick="setNumberLang('en')" id="btn-num-lang-en"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-base bg-white text-slate-600 border-2 border-emerald-200 shadow-[0_4px_0_#a7f3d0] flex items-center justify-center gap-1.5">
+          <span>🇺🇸</span>
+          <span>English</span>
+        </button>
+        <button onclick="setNumberLang('both')" id="btn-num-lang-both"
+          class="btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-base bg-white text-slate-600 border-2 border-emerald-200 shadow-[0_4px_0_#a7f3d0] flex items-center justify-center gap-1.5">
+          <span>🌎</span>
+          <span>Ambos</span>
+        </button>
+      </div>
+
+      <!-- Tarjeta protagonista del número seleccionado -->
+      <div id="num-hero-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-emerald-200 flex flex-col items-center gap-2.5 relative">
+        
+        <!-- Botón de audio grande -->
+        <button onclick="speakCurrentNumber()" aria-label="Escuchar número"
+          class="btn-3d animate-speaker absolute top-3 right-3 w-13 h-13 sm:w-15 sm:h-15 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-[0_4px_0_#047857]">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
           </svg>
-          <span>Escuchar otra vez</span>
         </button>
 
-        <!-- Mensaje amable de retroalimentación -->
-        <p id="game-feedback" class="h-7 font-kids text-lg sm:text-xl font-bold text-purple-600 transition-opacity">
-          ¡Toca la tarjeta correcta!
-        </p>
+        <!-- Controles Anterior / Número Gigante / Siguiente -->
+        <div class="w-full flex items-center justify-between gap-2 pt-1 pr-12 sm:pr-14">
+          <button onclick="stepNumber(-1)" aria-label="Número anterior"
+            class="btn-3d w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kids text-2xl font-bold flex items-center justify-center shadow-[0_3px_0_#6ee7b7]">
+            ◀
+          </button>
+
+          <div onclick="speakCurrentNumber()" class="cursor-pointer flex flex-col items-center text-center">
+            <span id="num-big-digit" class="font-kids text-6xl sm:text-7xl font-bold text-emerald-600 leading-none drop-shadow-sm">
+              1
+            </span>
+            <span id="num-word-primary" class="font-kids text-2xl sm:text-3xl font-bold text-slate-700 mt-1">
+              Uno
+            </span>
+            <span id="num-word-secondary" class="font-kids text-sm sm:text-base font-bold text-sky-600">
+              One
+            </span>
+          </div>
+
+          <button onclick="stepNumber(1)" aria-label="Número siguiente"
+            class="btn-3d w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kids text-2xl font-bold flex items-center justify-center shadow-[0_3px_0_#6ee7b7]">
+            ▶
+          </button>
+        </div>
+
+        <!-- Representación visual contable (emojis para 1-20, bloques de decenas + unidades para 21-100) -->
+        <div onclick="speakCurrentNumber()" id="num-visual-count"
+          class="cursor-pointer w-full min-h-[3.25rem] bg-emerald-50/80 border-2 border-emerald-100 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-1.5">
+          <!-- Se genera dinámicamente -->
+        </div>
       </div>
 
-      <!-- Cuadrícula de 4 opciones grandes para tocar -->
-      <div id="game-options-grid" class="grid grid-cols-2 gap-3 sm:gap-4 flex-1 min-h-[220px]">
-        <!-- Tarjetas generadas dinámicamente -->
+      <!-- Selector de decenas (1-10 hasta 91-100) + Botón Aleatorio -->
+      <div class="flex items-center gap-1.5">
+        <div id="num-decades-bar" class="flex-1 grid grid-cols-5 gap-1 sm:gap-1.5">
+          <!-- 10 botones de rangos de decenas (2 filas de 5) -->
+        </div>
+        <button onclick="pickRandomNumber()" title="Número sorpresa"
+          class="btn-3d h-full px-3 py-2 rounded-2xl bg-amber-400 text-amber-950 font-kids font-bold text-lg shadow-[0_3px_0_#d97706] flex flex-col items-center justify-center">
+          <span>🎲</span>
+          <span class="text-[10px] leading-tight">Sorpresa</span>
+        </button>
+      </div>
+
+      <!-- Cuadrícula de los 10 números de la decena seleccionada -->
+      <div id="num-grid" class="grid grid-cols-5 gap-2 flex-1">
+        <!-- 10 botones grandes del rango activo -->
       </div>
 
     </section>
@@ -326,7 +386,7 @@
   <script>
     /**
      * ============================================================================
-     * BASE DE DATOS EDUCATIVA INFANTIL (ESPAÑOL)
+     * BASE DE DATOS EDUCATIVA INFANTIL (LETRAS, SÍLABAS, PALABRAS Y NÚMEROS)
      * ============================================================================
      */
     const VOWELS_DATA = [
@@ -347,14 +407,28 @@
       { upper: 'D', lower: 'd', name: 'de', soundText: 'La de... de Delfín', word: 'Delfín', highlight: 'D', rest: 'elfín', emoji: '🐬' },
       { upper: 'F', lower: 'f', name: 'efe', soundText: 'La efe... fff... de Flor', word: 'Flor', highlight: 'F', rest: 'lor', emoji: '🌸' },
       { upper: 'C', lower: 'c', name: 'ce', soundText: 'La ce... de Casa', word: 'Casa', highlight: 'C', rest: 'asa', emoji: '🏠' },
-      { upper: 'R', lower: 'r', name: 'erre', soundText: 'La erre... rrr... de Ratón', word: 'Ratón', highlight: 'R', rest: 'atón', emoji: '🐭' }
+      { upper: 'R', lower: 'r', name: 'erre', soundText: 'La erre... rrr... de Ratón', word: 'Ratón', highlight: 'R', rest: 'atón', emoji: '🐭' },
+      { upper: 'B', lower: 'b', name: 'be', soundText: 'La be... de Ballena', word: 'Ballena', highlight: 'B', rest: 'allena', emoji: '🐋' },
+      { upper: 'G', lower: 'g', name: 'ge', soundText: 'La ge... de Gato', word: 'Gato', highlight: 'G', rest: 'ato', emoji: '🐱' },
+      { upper: 'V', lower: 'v', name: 'uve', soundText: 'La uve... de Vaca', word: 'Vaca', highlight: 'V', rest: 'aca', emoji: '🐄' },
+      { upper: 'J', lower: 'j', name: 'jota', soundText: 'La jota... de Jirafa', word: 'Jirafa', highlight: 'J', rest: 'irafa', emoji: '🦒' },
+      { upper: 'Z', lower: 'z', name: 'zeta', soundText: 'La zeta... de Zapato', word: 'Zapato', highlight: 'Z', rest: 'apato', emoji: '👟' },
+      { upper: 'CH', lower: 'ch', name: 'che', soundText: 'La che... de Chocolate', word: 'Chocolate', highlight: 'Ch', rest: 'ocolate', emoji: '🍫' },
+      { upper: 'LL', lower: 'll', name: 'elle', soundText: 'La elle... de Llave', word: 'Llave', highlight: 'Ll', rest: 'ave', emoji: '🔑' },
+      { upper: 'Ñ', lower: 'ñ', name: 'eñe', soundText: 'La eñe... de Ñandú', word: 'Ñandú', highlight: 'Ñ', rest: 'andú', emoji: '🦤' }
     ];
 
-    // Consonantes para la Fábrica de Sílabas con ejemplos claros y cercanos a niñas pequeñas
-    const SYLLABLE_CONSONANTS = ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F'];
+    // Grupos ampliados de consonantes para la Fábrica de Sílabas
+    const SYLLABLE_GROUPS = {
+      basic: ['M', 'P', 'S', 'L', 'T', 'N', 'D'],
+      more: ['B', 'C', 'F', 'G', 'J', 'R', 'V', 'Z'],
+      special: ['CH', 'LL', 'Ñ', 'QU']
+    };
     const SYLLABLE_VOWELS = ['A', 'E', 'I', 'O', 'U'];
 
+    // Diccionario completo de sílabas con ejemplo ilustrado y pronunciación natural
     const SYLLABLE_DICTIONARY = {
+      // Básicas: M, P, S, L, T, N, D
       MA: { word: 'Mamá', syl: 'Ma', rest: 'má', emoji: '👩', spoken: 'ma' },
       ME: { word: 'Mesa', syl: 'Me', rest: 'sa', emoji: '🪑', spoken: 'me' },
       MI: { word: 'Miel', syl: 'Mi', rest: 'el', emoji: '🍯', spoken: 'mi' },
@@ -397,12 +471,108 @@
       DO: { word: 'Dona', syl: 'Do', rest: 'na', emoji: '🍩', spoken: 'do' },
       DU: { word: 'Dulce', syl: 'Du', rest: 'lce', emoji: '🍬', spoken: 'du' },
 
+      // Más Consonantes: B, C, F, G, J, R, V, Z
+      BA: { word: 'Ballena', syl: 'Ba', rest: 'llena', emoji: '🐋', spoken: 'ba' },
+      BE: { word: 'Bebé', syl: 'Be', rest: 'bé', emoji: '🍼', spoken: 'be' },
+      BI: { word: 'Bicicleta', syl: 'Bi', rest: 'cicleta', emoji: '🚲', spoken: 'bi' },
+      BO: { word: 'Bota', syl: 'Bo', rest: 'ta', emoji: '🥾', spoken: 'bo' },
+      BU: { word: 'Búho', syl: 'Bú', rest: 'ho', emoji: '🦉', spoken: 'bu' },
+
+      CA: { word: 'Casa', syl: 'Ca', rest: 'sa', emoji: '🏠', spoken: 'ca' },
+      CE: { word: 'Cebra', syl: 'Ce', rest: 'bra', emoji: '🦓', spoken: 'ce' },
+      CI: { word: 'Cisne', syl: 'Ci', rest: 'sne', emoji: '🦢', spoken: 'ci' },
+      CO: { word: 'Conejo', syl: 'Co', rest: 'nejo', emoji: '🐰', spoken: 'co' },
+      CU: { word: 'Cuna', syl: 'Cu', rest: 'na', emoji: '🛏️', spoken: 'cu' },
+
       FA: { word: 'Familia', syl: 'Fa', rest: 'milia', emoji: '👨‍👩‍👧', spoken: 'fa' },
       FE: { word: 'Feliz', syl: 'Fe', rest: 'liz', emoji: '😊', spoken: 'fe' },
       FI: { word: 'Fiesta', syl: 'Fi', rest: 'esta', emoji: '🥳', spoken: 'fi' },
       FO: { word: 'Foca', syl: 'Fo', rest: 'ca', emoji: '🦭', spoken: 'fo' },
-      FU: { word: 'Fuego', syl: 'Fu', rest: 'ego', emoji: '🔥', spoken: 'fu' }
+      FU: { word: 'Fuego', syl: 'Fu', rest: 'ego', emoji: '🔥', spoken: 'fu' },
+
+      GA: { word: 'Gato', syl: 'Ga', rest: 'to', emoji: '🐱', spoken: 'ga' },
+      GE: { word: 'Genio', syl: 'Ge', rest: 'nio', emoji: '🧞', spoken: 'je' },
+      GI: { word: 'Girasol', syl: 'Gi', rest: 'rasol', emoji: '🌻', spoken: 'ji' },
+      GO: { word: 'Gorra', syl: 'Go', rest: 'rra', emoji: '🧢', spoken: 'go' },
+      GU: { word: 'Gusano', syl: 'Gu', rest: 'sano', emoji: '🐛', spoken: 'gu' },
+
+      JA: { word: 'Jabón', syl: 'Ja', rest: 'bón', emoji: '🧼', spoken: 'ja' },
+      JE: { word: 'Jeringa', syl: 'Je', rest: 'ringa', emoji: '💉', spoken: 'je' },
+      JI: { word: 'Jirafa', syl: 'Ji', rest: 'rafa', emoji: '🦒', spoken: 'ji' },
+      JO: { word: 'Joya', syl: 'Jo', rest: 'ya', emoji: '💎', spoken: 'jo' },
+      JU: { word: 'Jugo', syl: 'Ju', rest: 'go', emoji: '🧃', spoken: 'ju' },
+
+      RA: { word: 'Rana', syl: 'Ra', rest: 'na', emoji: '🐸', spoken: 'ra' },
+      RE: { word: 'Regalo', syl: 'Re', rest: 'galo', emoji: '🎁', spoken: 're' },
+      RI: { word: 'Río', syl: 'Rí', rest: 'o', emoji: '🏞️', spoken: 'ri' },
+      RO: { word: 'Rosa', syl: 'Ro', rest: 'sa', emoji: '🌹', spoken: 'ro' },
+      RU: { word: 'Rueda', syl: 'Rue', rest: 'da', emoji: '🛞', spoken: 'ru' },
+
+      VA: { word: 'Vaca', syl: 'Va', rest: 'ca', emoji: '🐄', spoken: 'va' },
+      VE: { word: 'Vela', syl: 'Ve', rest: 'la', emoji: '🕯️', spoken: 've' },
+      VI: { word: 'Violín', syl: 'Vio', rest: 'lín', emoji: '🎻', spoken: 'vi' },
+      VO: { word: 'Volcán', syl: 'Vol', rest: 'cán', emoji: '🌋', spoken: 'vo' },
+      VU: { word: 'Vuelo', syl: 'Vue', rest: 'lo', emoji: '✈️', spoken: 'vu' },
+
+      ZA: { word: 'Zapato', syl: 'Za', rest: 'pato', emoji: '👟', spoken: 'za' },
+      ZE: { word: 'Zeta', syl: 'Ze', rest: 'ta', emoji: '🔤', spoken: 'ze' },
+      ZI: { word: 'Zigzag', syl: 'Zi', rest: 'gzag', emoji: '⚡', spoken: 'zi' },
+      ZO: { word: 'Zorro', syl: 'Zo', rest: 'rro', emoji: '🦊', spoken: 'zo' },
+      ZU: { word: 'Zumo', syl: 'Zu', rest: 'mo', emoji: '🍹', spoken: 'zu' },
+
+      // Especiales: CH, LL, Ñ, QU
+      CHA: { word: 'Chaleco', syl: 'Cha', rest: 'leco', emoji: '🦺', spoken: 'cha' },
+      CHE: { word: 'Chef', syl: 'Che', rest: 'f', emoji: '👩‍🍳', spoken: 'che' },
+      CHI: { word: 'Chivo', syl: 'Chi', rest: 'vo', emoji: '🐐', spoken: 'chi' },
+      CHO: { word: 'Chocolate', syl: 'Cho', rest: 'colate', emoji: '🍫', spoken: 'cho' },
+      CHU: { word: 'Chupete', syl: 'Chu', rest: 'pete', emoji: '🍭', spoken: 'chu' },
+
+      LLA: { word: 'Llave', syl: 'Lla', rest: 've', emoji: '🔑', spoken: 'ya' },
+      LLE: { word: 'Lleno', syl: 'Lle', rest: 'no', emoji: '🧺', spoken: 'ye' },
+      LLI: { word: 'Pollito', syl: 'Lli', rest: 'to', emoji: '🐤', spoken: 'yi' },
+      LLO: { word: 'Llorar', syl: 'Llo', rest: 'rar', emoji: '😢', spoken: 'yo' },
+      LLU: { word: 'Lluvia', syl: 'Llu', rest: 'via', emoji: '🌧️', spoken: 'yu' },
+
+      ÑA: { word: 'Piña', syl: 'Ña', rest: ' (Piña)', emoji: '🍍', spoken: 'ña' },
+      ÑE: { word: 'Muñeca', syl: 'Ñe', rest: 'ca', emoji: '🪆', spoken: 'ñe' },
+      ÑI: { word: 'Meñique', syl: 'Ñi', rest: 'que', emoji: '🤙', spoken: 'ñi' },
+      ÑO: { word: 'Moño', syl: 'Ño', rest: ' (Moño)', emoji: '🎀', spoken: 'ño' },
+      ÑU: { word: 'Ñu', syl: 'Ñu', rest: '', emoji: '🦬', spoken: 'ñu' },
+
+      QUA: { word: 'Quetzal (Que)', syl: 'Que', rest: 'tzal', emoji: '🦜', spoken: 'ke', displaySyl: 'QUE' },
+      QUE: { word: 'Queso', syl: 'Que', rest: 'so', emoji: '🧀', spoken: 'ke' },
+      QUI: { word: 'Quince', syl: 'Qui', rest: 'nce', emoji: '1️⃣5️⃣', spoken: 'ki' },
+      QUO: { word: 'Queso (Que)', syl: 'Que', rest: 'so', emoji: '🧀', spoken: 'ke', displaySyl: 'QUE' },
+      QUU: { word: 'Quince (Qui)', syl: 'Qui', rest: 'nce', emoji: '1️⃣5️⃣', spoken: 'ki', displaySyl: 'QUI' }
     };
+
+    // Banco de palabras para el juego "Completa la Palabra" (Estilo ahorcado amigable)
+    const HANGMAN_WORDS = [
+      { word: 'PALO', emoji: '🪵', spoken: 'Palo' },
+      { word: 'GATO', emoji: '🐱', spoken: 'Gato' },
+      { word: 'CASA', emoji: '🏠', spoken: 'Casa' },
+      { word: 'PATO', emoji: '🦆', spoken: 'Pato' },
+      { word: 'SOL', emoji: '☀️', spoken: 'Sol' },
+      { word: 'LUNA', emoji: '🌙', spoken: 'Luna' },
+      { word: 'PERRO', emoji: '🐶', spoken: 'Perro' },
+      { word: 'MANZANA', emoji: '🍎', spoken: 'Manzana' },
+      { word: 'RANA', emoji: '🐸', spoken: 'Rana' },
+      { word: 'OSO', emoji: '🐻', spoken: 'Oso' },
+      { word: 'PEZ', emoji: '🐟', spoken: 'Pez' },
+      { word: 'CARRO', emoji: '🚗', spoken: 'Carro' },
+      { word: 'FLOR', emoji: '🌸', spoken: 'Flor' },
+      { word: 'QUESO', emoji: '🧀', spoken: 'Queso' },
+      { word: 'VASO', emoji: '🥛', spoken: 'Vaso' },
+      { word: 'CAMA', emoji: '🛏️', spoken: 'Cama' },
+      { word: 'ZAPATO', emoji: '👟', spoken: 'Zapato' },
+      { word: 'BANANO', emoji: '🍌', spoken: 'Banano' },
+      { word: 'LEON', emoji: '🦁', spoken: 'León' },
+      { word: 'TORTUGA', emoji: '🐢', spoken: 'Tortuga' },
+      { word: 'MARIPOSA', emoji: '🦋', spoken: 'Mariposa' },
+      { word: 'ESTRELLA', emoji: '⭐', spoken: 'Estrella' },
+      { word: 'ARBOL', emoji: '🌳', spoken: 'Árbol' },
+      { word: 'TREN', emoji: '🚂', spoken: 'Tren' }
+    ];
 
     /**
      * ============================================================================
@@ -410,15 +580,29 @@
      * ============================================================================
      */
     const state = {
-      mode: 'explore',          // 'explore' | 'syllables' | 'game'
+      mode: 'explore',          // 'explore' | 'syllables' | 'game' | 'numbers'
       exploreGroup: 'vowels',   // 'vowels' | 'consonants'
       exploreIndex: 0,
+      sylGroup: 'basic',        // 'basic' | 'more' | 'special'
       sylConsonant: 'M',
       sylVowel: 'A',
       stars: 0,
-      gameTarget: null,         // { label: 'MA', spoken: 'la sílaba ma', type: 'sílaba' | 'vocal' }
+      // Sub-juego 1: Encuentra el sonido
+      subGame: 'sound',         // 'sound' | 'hangman'
+      gameTarget: null,
       gameOptions: [],
-      gameLocked: false
+      gameLocked: false,
+      // Sub-juego 2: Completa la palabra
+      hmDifficulty: 'easy',     // 'easy' (1ra letra dada) | 'challenge' (todas ocultas)
+      hmCurrentItem: null,
+      hmSlots: [],              // Array de { char: 'P', revealed: true/false }
+      hmActiveIndex: 0,
+      hmKeyboard: [],
+      hmLocked: false,
+      // Sección Números (1-100)
+      numSelected: 1,
+      numDecadeIndex: 0,        // 0 => 1-10, 1 => 11-20 ... 9 => 91-100
+      numLang: 'es'             // 'es' | 'en' | 'both'
     };
 
     // Cargar estrellas guardadas localmente si existen
@@ -428,50 +612,96 @@
         state.stars = parseInt(savedStars, 10) || 0;
         document.getElementById('star-count').textContent = state.stars;
       }
-    } catch (e) {
-      // Ignorar si localStorage no está disponible
+    } catch (e) {}
+
+    function awardStar() {
+      state.stars += 1;
+      document.getElementById('star-count').textContent = state.stars;
+      const badge = document.getElementById('star-badge');
+      badge.classList.remove('animate-pop');
+      void badge.offsetWidth;
+      badge.classList.add('animate-pop');
+
+      try {
+        localStorage.setItem('moraletras_stars', state.stars.toString());
+      } catch (e) {}
     }
 
     /**
      * ============================================================================
-     * MOTOR DE VOZ EN ESPAÑOL (WEB SPEECH API)
+     * MOTOR DE VOZ BILINGÜE (ESPAÑOL E INGLÉS - WEB SPEECH API)
      * ============================================================================
      */
-    let selectedVoice = null;
+    let selectedSpanishVoice = null;
+    let selectedEnglishVoice = null;
 
-    function loadSpanishVoice() {
+    function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
       if (!voices.length) return;
 
-      // Priorizar voces en español latinoamericano o de España de buena calidad
-      selectedVoice =
+      selectedSpanishVoice =
         voices.find(v => v.lang.includes('es-CO') || v.lang.includes('es-MX') || v.lang.includes('es-419')) ||
         voices.find(v => v.lang.includes('es-ES')) ||
         voices.find(v => v.lang.startsWith('es')) ||
         null;
+
+      selectedEnglishVoice =
+        voices.find(v => v.lang.includes('en-US')) ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        null;
     }
 
     if ('speechSynthesis' in window) {
-      loadSpanishVoice();
-      window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    function speakText(text, rate = 0.88, pitch = 1.12) {
+    function speakText(text, rate = 0.88, pitch = 1.12, lang = 'es') {
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        if (selectedVoice) {
-          utterance.voice = selectedVoice;
+        if (lang === 'en') {
+          if (selectedEnglishVoice) utterance.voice = selectedEnglishVoice;
+          utterance.lang = selectedEnglishVoice ? selectedEnglishVoice.lang : 'en-US';
+        } else {
+          if (selectedSpanishVoice) utterance.voice = selectedSpanishVoice;
+          utterance.lang = selectedSpanishVoice ? selectedSpanishVoice.lang : 'es-ES';
         }
-        utterance.lang = selectedVoice ? selectedVoice.lang : 'es-ES';
-        utterance.rate = rate;   // Ligeramente pausado para claridad infantil
-        utterance.pitch = pitch; // Tono cálido y amigable
+        utterance.rate = rate;
+        utterance.pitch = pitch;
         window.speechSynthesis.speak(utterance);
       } catch (err) {
         console.warn('Error al reproducir voz:', err);
       }
+    }
+
+    // Pronuncia Español seguido de Inglés cuando está activo el modo bilingüe en números
+    function speakBilingualSequence(esText, enText) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const uEs = new SpeechSynthesisUtterance(esText);
+        if (selectedSpanishVoice) uEs.voice = selectedSpanishVoice;
+        uEs.lang = selectedSpanishVoice ? selectedSpanishVoice.lang : 'es-ES';
+        uEs.rate = 0.88;
+        uEs.pitch = 1.12;
+
+        const uEn = new SpeechSynthesisUtterance(enText);
+        if (selectedEnglishVoice) uEn.voice = selectedEnglishVoice;
+        uEn.lang = selectedEnglishVoice ? selectedEnglishVoice.lang : 'en-US';
+        uEn.rate = 0.86;
+        uEn.pitch = 1.12;
+
+        uEs.onend = () => {
+          setTimeout(() => {
+            window.speechSynthesis.speak(uEn);
+          }, 220);
+        };
+
+        window.speechSynthesis.speak(uEs);
+      } catch (err) {}
     }
 
     /**
@@ -494,7 +724,6 @@
       return audioCtx;
     }
 
-    // Sonido suave de burbuja al tocar una ficha
     function playPopSound(freq = 520) {
       try {
         const ctx = getAudioContext();
@@ -515,12 +744,11 @@
       } catch (e) {}
     }
 
-    // Melodía alegre de celebración al acertar
     function playSuccessFanfare() {
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+        const notes = [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -539,7 +767,6 @@
       } catch (e) {}
     }
 
-    // Sonido amable cuando no es la tarjeta correcta
     function playGentleOopsSound() {
       try {
         const ctx = getAudioContext();
@@ -562,40 +789,46 @@
 
     /**
      * ============================================================================
-     * NAVEGACIÓN ENTRE MODOS
+     * NAVEGACIÓN PRINCIPAL ENTRE LAS 4 SECCIONES
      * ============================================================================
      */
     function switchMode(newMode) {
       playPopSound(480);
       state.mode = newMode;
 
-      // Actualizar estilos de las pestañas
       const tabs = {
         explore: { el: document.getElementById('tab-explore'), activeClass: 'bg-pink-500 text-white shadow-md' },
         syllables: { el: document.getElementById('tab-syllables'), activeClass: 'bg-purple-500 text-white shadow-md' },
-        game: { el: document.getElementById('tab-game'), activeClass: 'bg-amber-400 text-amber-950 shadow-md' }
+        game: { el: document.getElementById('tab-game'), activeClass: 'bg-amber-400 text-amber-950 shadow-md' },
+        numbers: { el: document.getElementById('tab-numbers'), activeClass: 'bg-emerald-500 text-white shadow-md' }
       };
 
       Object.keys(tabs).forEach(key => {
         const tab = tabs[key];
         if (key === newMode) {
-          tab.el.className = `btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base transition-colors ${tab.activeClass}`;
+          tab.el.className = `btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors ${tab.activeClass}`;
         } else {
-          tab.el.className = 'btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base transition-colors text-slate-600 hover:bg-slate-100';
+          tab.el.className = 'btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 rounded-2xl font-kids font-bold text-xs sm:text-base transition-colors text-slate-600 hover:bg-slate-100';
         }
       });
 
-      // Mostrar sección correspondiente
       document.getElementById('view-explore').classList.toggle('hidden', newMode !== 'explore');
       document.getElementById('view-syllables').classList.toggle('hidden', newMode !== 'syllables');
       document.getElementById('view-game').classList.toggle('hidden', newMode !== 'game');
+      document.getElementById('view-numbers').classList.toggle('hidden', newMode !== 'numbers');
 
       if (newMode === 'explore') {
         renderExploreView(true);
       } else if (newMode === 'syllables') {
         renderSyllablesView(true);
       } else if (newMode === 'game') {
-        startNewGameRound();
+        if (state.subGame === 'sound') {
+          startNewGameRound();
+        } else {
+          startNewHangmanRound();
+        }
+      } else if (newMode === 'numbers') {
+        renderNumbersView(true);
       }
     }
 
@@ -613,11 +846,11 @@
       const btnCons = document.getElementById('btn-group-consonants');
 
       if (group === 'vowels') {
-        btnVowels.className = 'btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-sky-500 text-white shadow-[0_4px_0_#0284c7]';
-        btnCons.className = 'btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]';
+        btnVowels.className = 'btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-sky-500 text-white shadow-[0_4px_0_#0284c7]';
+        btnCons.className = 'btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]';
       } else {
-        btnCons.className = 'btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-purple-500 text-white shadow-[0_4px_0_#7e22ce]';
-        btnVowels.className = 'btn-3d py-2.5 px-4 rounded-2xl font-kids font-bold text-base sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]';
+        btnCons.className = 'btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-purple-500 text-white shadow-[0_4px_0_#7e22ce]';
+        btnVowels.className = 'btn-3d py-2.5 px-3 rounded-2xl font-kids font-bold text-sm sm:text-lg bg-white text-slate-600 border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0]';
       }
 
       renderExploreView(true);
@@ -633,10 +866,9 @@
       const list = state.exploreGroup === 'vowels' ? VOWELS_DATA : CONSONANTS_DATA;
       const item = list[state.exploreIndex];
 
-      // Actualizar tarjeta principal con animación
       const card = document.getElementById('explore-card');
       card.classList.remove('animate-pop');
-      void card.offsetWidth; // Forzar reflow para reiniciar animación
+      void card.offsetWidth;
       card.classList.add('animate-pop');
 
       document.getElementById('explore-upper').textContent = item.upper;
@@ -646,7 +878,6 @@
       const wordEl = document.getElementById('explore-word');
       wordEl.innerHTML = `<span class="text-pink-500 underline decoration-4 decoration-pink-300">${item.highlight}</span>${item.rest}`;
 
-      // Renderizar botones de letras
       const grid = document.getElementById('explore-grid');
       grid.innerHTML = '';
 
@@ -663,7 +894,7 @@
         const colorStyle = palette[idx % palette.length];
         const btn = document.createElement('button');
         btn.onclick = () => selectExploreLetter(idx);
-        btn.className = `btn-3d py-3 sm:py-4 rounded-2xl font-kids text-2xl sm:text-3xl font-bold flex flex-col items-center justify-center transition-all ${colorStyle} ${isSelected ? 'ring-4 ring-rose-500 scale-105' : 'opacity-90 hover:opacity-100'}`;
+        btn.className = `btn-3d py-2.5 sm:py-3 rounded-2xl font-kids text-xl sm:text-2xl font-bold flex flex-col items-center justify-center transition-all ${colorStyle} ${isSelected ? 'ring-4 ring-rose-500 scale-105' : 'opacity-90 hover:opacity-100'}`;
         btn.innerHTML = `
           <span>${letterObj.upper}</span>
           <span class="text-xs opacity-90">${letterObj.emoji}</span>
@@ -679,17 +910,44 @@
     function speakCurrentExplore() {
       const list = state.exploreGroup === 'vowels' ? VOWELS_DATA : CONSONANTS_DATA;
       const item = list[state.exploreIndex];
-      speakText(item.soundText, 0.85, 1.15);
+      speakText(item.soundText, 0.85, 1.15, 'es');
     }
 
     /**
      * ============================================================================
-     * MODO 2: FÁBRICA DE SÍLABAS (CONSONANTE + VOCAL)
+     * MODO 2: FÁBRICA DE SÍLABAS (CONSONANTE + VOCAL AMPLIADO)
      * ============================================================================
      */
+    function setSyllableGroup(groupKey) {
+      playPopSound(520);
+      state.sylGroup = groupKey;
+      const groupList = SYLLABLE_GROUPS[groupKey];
+      state.sylConsonant = groupList[0];
+      state.sylVowel = groupKey === 'special' && state.sylConsonant === 'QU' ? 'E' : 'A';
+
+      const btns = {
+        basic: document.getElementById('syl-grp-basic'),
+        more: document.getElementById('syl-grp-more'),
+        special: document.getElementById('syl-grp-special')
+      };
+
+      Object.keys(btns).forEach(k => {
+        if (k === groupKey) {
+          btns[k].className = 'btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-sm bg-purple-600 text-white shadow-[0_3px_0_#4c1d95]';
+        } else {
+          btns[k].className = 'btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-sm bg-white text-slate-600 border-2 border-purple-200 shadow-[0_3px_0_#e9d5ff]';
+        }
+      });
+
+      renderSyllablesView(true);
+    }
+
     function selectSyllableConsonant(cons) {
       playPopSound(500);
       state.sylConsonant = cons;
+      if (cons === 'QU' && state.sylVowel !== 'E' && state.sylVowel !== 'I') {
+        state.sylVowel = 'E';
+      }
       renderSyllablesView(true);
     }
 
@@ -706,16 +964,25 @@
       renderSyllablesView(true);
     }
 
+    function getFormattedSyllable(cons, vow) {
+      if (cons === 'QU') {
+        return (vow === 'E' || vow === 'I') ? `QU${vow}` : 'QUE';
+      }
+      return cons + vow;
+    }
+
     function renderSyllablesView(shouldSpeak = false) {
-      const combo = state.sylConsonant + state.sylVowel;
-      const info = SYLLABLE_DICTIONARY[combo];
+      const activeConsonants = SYLLABLE_GROUPS[state.sylGroup];
+      const rawKey = state.sylConsonant + state.sylVowel;
+      const info = SYLLABLE_DICTIONARY[rawKey];
+      const displayCombo = info && info.displaySyl ? info.displaySyl : getFormattedSyllable(state.sylConsonant, state.sylVowel);
 
       // Actualizar piezas de la ecuación
       document.getElementById('syl-part-c').textContent = state.sylConsonant;
       document.getElementById('syl-part-v').textContent = state.sylVowel;
 
       const resultBox = document.getElementById('syl-result-box');
-      resultBox.textContent = combo;
+      resultBox.textContent = displayCombo;
       resultBox.classList.remove('animate-pop');
       void resultBox.offsetWidth;
       resultBox.classList.add('animate-pop');
@@ -725,14 +992,14 @@
         document.getElementById('syl-word').innerHTML = `<span class="text-purple-600 underline decoration-4 decoration-purple-300">${info.syl}</span>${info.rest}`;
       }
 
-      // Renderizar cuadrícula de consonantes
+      // Renderizar cuadrícula de consonantes del grupo activo
       const cGrid = document.getElementById('syl-consonants-grid');
       cGrid.innerHTML = '';
-      SYLLABLE_CONSONANTS.forEach(c => {
+      activeConsonants.forEach(c => {
         const active = c === state.sylConsonant;
         const btn = document.createElement('button');
         btn.onclick = () => selectSyllableConsonant(c);
-        btn.className = `btn-3d rounded-2xl font-kids text-2xl sm:text-3xl font-bold py-2.5 flex items-center justify-center ${
+        btn.className = `btn-3d rounded-2xl font-kids text-xl sm:text-2xl font-bold py-2 flex items-center justify-center ${
           active
             ? 'bg-sky-500 text-white shadow-[0_4px_0_#0369a1] ring-2 ring-sky-300'
             : 'bg-white text-sky-700 border-2 border-sky-200 shadow-[0_3px_0_#bae6fd]'
@@ -741,33 +1008,41 @@
         cGrid.appendChild(btn);
       });
 
-      // Renderizar cuadrícula de vocales
+      // Renderizar cuadrícula de vocales (para QU solo habilitar E / I claramente)
       const vGrid = document.getElementById('syl-vowels-grid');
       vGrid.innerHTML = '';
       SYLLABLE_VOWELS.forEach((v, i) => {
-        const active = v === state.sylVowel;
+        const isQuRestricted = state.sylConsonant === 'QU' && v !== 'E' && v !== 'I';
+        const active = v === state.sylVowel && !isQuRestricted;
         const btn = document.createElement('button');
-        btn.onclick = () => selectSyllableVowel(v);
-        btn.className = `btn-3d rounded-2xl font-kids text-2xl sm:text-3xl font-bold py-2 flex items-center justify-center ${
+        if (!isQuRestricted) {
+          btn.onclick = () => selectSyllableVowel(v);
+        }
+        btn.className = `btn-3d rounded-2xl font-kids text-xl sm:text-2xl font-bold py-2 flex items-center justify-center ${
           i === 4 ? 'col-span-2' : ''
         } ${
-          active
-            ? 'bg-pink-500 text-white shadow-[0_4px_0_#be185d] ring-2 ring-pink-300'
-            : 'bg-white text-pink-600 border-2 border-pink-200 shadow-[0_3px_0_#fbcfe8]'
+          isQuRestricted
+            ? 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed opacity-50'
+            : active
+              ? 'bg-pink-500 text-white shadow-[0_4px_0_#be185d] ring-2 ring-pink-300'
+              : 'bg-white text-pink-600 border-2 border-pink-200 shadow-[0_3px_0_#fbcfe8]'
         }`;
         btn.textContent = v;
         vGrid.appendChild(btn);
       });
 
-      // Renderizar tira rápida de las 5 sílabas de la consonante elegida (ej: MA, ME, MI, MO, MU)
+      // Renderizar tira rápida de las sílabas de la consonante elegida
       const strip = document.getElementById('syl-quick-strip');
       strip.innerHTML = '';
-      SYLLABLE_VOWELS.forEach(v => {
-        const sylText = state.sylConsonant + v;
+      const stripVowels = state.sylConsonant === 'QU' ? ['E', 'I'] : SYLLABLE_VOWELS;
+      strip.className = `grid ${stripVowels.length === 2 ? 'grid-cols-2' : 'grid-cols-5'} gap-1.5`;
+
+      stripVowels.forEach(v => {
+        const sylText = getFormattedSyllable(state.sylConsonant, v);
         const isCurrent = v === state.sylVowel;
         const btn = document.createElement('button');
         btn.onclick = () => setFullSyllable(state.sylConsonant, v);
-        btn.className = `btn-3d py-2 rounded-xl font-kids text-lg sm:text-xl font-bold transition ${
+        btn.className = `btn-3d py-2 rounded-xl font-kids text-base sm:text-xl font-bold transition ${
           isCurrent
             ? 'bg-purple-500 text-white shadow-[0_3px_0_#6b21a8]'
             : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
@@ -785,22 +1060,46 @@
       const combo = state.sylConsonant + state.sylVowel;
       const info = SYLLABLE_DICTIONARY[combo];
       if (info) {
-        // Pronuncia la sílaba y luego la palabra de ejemplo con claridad
-        speakText(`${info.spoken}... ${info.spoken} de ${info.word}`, 0.85, 1.15);
+        speakText(`${info.spoken}... ${info.spoken} de ${info.word}`, 0.85, 1.15, 'es');
       } else {
-        speakText(combo.toLowerCase(), 0.85, 1.15);
+        speakText(combo.toLowerCase(), 0.85, 1.15, 'es');
       }
     }
 
     /**
      * ============================================================================
-     * MODO 3: ¡A JUGAR! (MINI-JUEGO INTERACTIVO)
+     * MODO 3: JUEGOS (SUBJUEGO 1: ENCUENTRA EL SONIDO / SUBJUEGO 2: COMPLETA PALABRA)
      * ============================================================================
      */
+    function switchSubGame(sub) {
+      playPopSound(520);
+      state.subGame = sub;
+
+      const btnSound = document.getElementById('btn-subgame-sound');
+      const btnHangman = document.getElementById('btn-subgame-hangman');
+
+      if (sub === 'sound') {
+        btnSound.className = 'btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-amber-400 text-amber-950 shadow-[0_4px_0_#d97706] flex items-center justify-center gap-1.5';
+        btnHangman.className = 'btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-amber-200 shadow-[0_4px_0_#fde68a] flex items-center justify-center gap-1.5';
+      } else {
+        btnHangman.className = 'btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-sky-500 text-white shadow-[0_4px_0_#0369a1] flex items-center justify-center gap-1.5';
+        btnSound.className = 'btn-3d py-2.5 px-2 rounded-2xl font-kids font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-amber-200 shadow-[0_4px_0_#fde68a] flex items-center justify-center gap-1.5';
+      }
+
+      document.getElementById('subgame-sound-view').classList.toggle('hidden', sub !== 'sound');
+      document.getElementById('subgame-hangman-view').classList.toggle('hidden', sub !== 'hangman');
+
+      if (sub === 'sound') {
+        startNewGameRound();
+      } else {
+        startNewHangmanRound();
+      }
+    }
+
+    // --- SUBJUEGO 1: ENCUENTRA EL SONIDO ---
     function buildQuestionPool() {
       const pool = [];
 
-      // Agregar vocales
       VOWELS_DATA.forEach(v => {
         pool.push({
           label: v.upper,
@@ -810,8 +1109,7 @@
         });
       });
 
-      // Agregar sílabas directas populares (M, P, S, L, T)
-      ['M', 'P', 'S', 'L', 'T'].forEach(c => {
+      ['M', 'P', 'S', 'L', 'T', 'B', 'C', 'F', 'G', 'R'].forEach(c => {
         SYLLABLE_VOWELS.forEach(v => {
           const syl = c + v;
           const info = SYLLABLE_DICTIONARY[syl];
@@ -831,31 +1129,24 @@
 
     function startNewGameRound() {
       state.gameLocked = false;
-
-      // Elegir objetivo aleatorio
       const target = GAME_POOL[Math.floor(Math.random() * GAME_POOL.length)];
       state.gameTarget = target;
 
-      // Elegir 3 distractores distintos del mismo tipo (vocal con vocal, sílaba con sílaba)
       const sameTypePool = GAME_POOL.filter(item => item.typeLabel === target.typeLabel && item.label !== target.label);
       const shuffledDistractors = sameTypePool.sort(() => Math.random() - 0.5).slice(0, 3);
-
-      // Mezclar las 4 opciones
       state.gameOptions = [target, ...shuffledDistractors].sort(() => Math.random() - 0.5);
 
-      // Actualizar interfaz visual
       document.getElementById('game-prompt-text').innerHTML =
         `¿Dónde está ${target.typeLabel} <span class="text-pink-500 underline decoration-4 decoration-amber-300">${target.label}</span>?`;
 
       const feedbackEl = document.getElementById('game-feedback');
       feedbackEl.textContent = '¡Toca la tarjeta correcta!';
-      feedbackEl.className = 'h-7 font-kids text-lg sm:text-xl font-bold text-purple-600';
+      feedbackEl.className = 'min-h-[1.75rem] font-kids text-base sm:text-xl font-bold text-purple-600';
 
       renderGameOptions();
 
-      // Hacer la pregunta por voz tras una breve pausa
       setTimeout(() => {
-        if (state.mode === 'game') {
+        if (state.mode === 'game' && state.subGame === 'sound') {
           repeatGameQuestion();
         }
       }, 250);
@@ -863,7 +1154,7 @@
 
     function repeatGameQuestion() {
       if (!state.gameTarget) return;
-      speakText(`¿Dónde está ${state.gameTarget.spokenName}?`, 0.86, 1.15);
+      speakText(`¿Dónde está ${state.gameTarget.spokenName}?`, 0.86, 1.15, 'es');
     }
 
     function renderGameOptions() {
@@ -896,24 +1187,11 @@
       const feedbackEl = document.getElementById('game-feedback');
 
       if (chosenOption.label === state.gameTarget.label) {
-        // ¡ACIERTO!
         state.gameLocked = true;
         playSuccessFanfare();
         launchConfetti();
+        awardStar();
 
-        // Sumar estrella y animar contador
-        state.stars += 1;
-        document.getElementById('star-count').textContent = state.stars;
-        const badge = document.getElementById('star-badge');
-        badge.classList.remove('animate-pop');
-        void badge.offsetWidth;
-        badge.classList.add('animate-pop');
-
-        try {
-          localStorage.setItem('moraletras_stars', state.stars.toString());
-        } catch (e) {}
-
-        // Destacar tarjeta ganadora con su dibujo premio
         btnEl.className = 'btn-3d rounded-3xl border-4 border-amber-400 bg-amber-200 text-amber-900 shadow-[0_6px_0_#f59e0b] flex flex-col items-center justify-center p-4 scale-105 animate-pop';
         btnEl.innerHTML = `
           <span class="text-4xl sm:text-5xl mb-1">${chosenOption.emoji}</span>
@@ -924,28 +1202,441 @@
         const randomPraise = praises[Math.floor(Math.random() * praises.length)];
 
         feedbackEl.textContent = `${randomPraise} ⭐`;
-        feedbackEl.className = 'h-7 font-kids text-xl sm:text-2xl font-bold text-emerald-600 animate-pop';
+        feedbackEl.className = 'min-h-[1.75rem] font-kids text-xl sm:text-2xl font-bold text-emerald-600 animate-pop';
 
-        speakText(`${randomPraise} Esa es ${chosenOption.spokenName}`, 0.9, 1.2);
+        speakText(`${randomPraise} Esa es ${chosenOption.spokenName}`, 0.9, 1.2, 'es');
 
-        // Pasar a la siguiente ronda automáticamente
         setTimeout(() => {
-          if (state.mode === 'game') {
+          if (state.mode === 'game' && state.subGame === 'sound') {
             startNewGameRound();
           }
-        }, 2400);
-
+        }, 2300);
       } else {
-        // RETROALIMENTACIÓN AMABLE SIN CASTIGOS
         playGentleOopsSound();
         btnEl.classList.remove('animate-shake');
         void btnEl.offsetWidth;
         btnEl.classList.add('animate-shake', 'opacity-60');
 
         feedbackEl.textContent = `Esa es ${chosenOption.spokenName}. ¡Inténtalo otra vez!`;
-        feedbackEl.className = 'h-7 font-kids text-base sm:text-lg font-bold text-rose-500';
+        feedbackEl.className = 'min-h-[1.75rem] font-kids text-sm sm:text-lg font-bold text-rose-500';
 
-        speakText(`Esa es ${chosenOption.spokenName}. Inténtalo otra vez, busca ${state.gameTarget.spokenName}`, 0.88, 1.1);
+        speakText(`Esa es ${chosenOption.spokenName}. Inténtalo otra vez, busca ${state.gameTarget.spokenName}`, 0.88, 1.1, 'es');
+      }
+    }
+
+    // --- SUBJUEGO 2: ¡COMPLETA LA PALABRA! (AHORCADO AMIGABLE CON IMAGEN) ---
+    function setHangmanDifficulty(diff) {
+      playPopSound(540);
+      state.hmDifficulty = diff;
+
+      const btnEasy = document.getElementById('hm-diff-easy');
+      const btnChal = document.getElementById('hm-diff-challenge');
+
+      if (diff === 'easy') {
+        btnEasy.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow-sm transition';
+        btnChal.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold text-slate-600 transition';
+      } else {
+        btnChal.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-purple-600 text-white shadow-sm transition';
+        btnEasy.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold text-slate-600 transition';
+      }
+
+      startNewHangmanRound();
+    }
+
+    function startNewHangmanRound() {
+      state.hmLocked = false;
+
+      // Elegir palabra distinta a la actual si es posible
+      let candidates = HANGMAN_WORDS;
+      if (state.hmCurrentItem && HANGMAN_WORDS.length > 1) {
+        candidates = HANGMAN_WORDS.filter(w => w.word !== state.hmCurrentItem.word);
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      state.hmCurrentItem = chosen;
+
+      const letters = chosen.word.split('');
+      state.hmSlots = letters.map((char, idx) => ({
+        char,
+        revealed: state.hmDifficulty === 'easy' && idx === 0
+      }));
+
+      // Ubicar el primer espacio vacío activo
+      state.hmActiveIndex = state.hmSlots.findIndex(s => !s.revealed);
+      if (state.hmActiveIndex === -1) state.hmActiveIndex = 0;
+
+      // Construir teclado limpio con las letras faltantes + distractoras amigables (total 10 o 12 teclas)
+      const neededLetters = state.hmSlots.filter(s => !s.revealed).map(s => s.char);
+      const uniqueNeeded = [...new Set(neededLetters)];
+      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVZ'.split('');
+      const distractors = alphabet
+        .filter(l => !uniqueNeeded.includes(l))
+        .sort(() => Math.random() - 0.5);
+
+      const targetKeyCount = uniqueNeeded.length > 6 ? 12 : 10;
+      const combinedKeys = [...uniqueNeeded, ...distractors.slice(0, Math.max(2, targetKeyCount - uniqueNeeded.length))];
+      state.hmKeyboard = combinedKeys.sort(() => Math.random() - 0.5);
+
+      document.getElementById('hm-emoji').textContent = chosen.emoji;
+      const fb = document.getElementById('hm-feedback');
+      fb.textContent = '¡Toca las letras para completar la palabra!';
+      fb.className = 'min-h-[1.5rem] text-center font-kids text-sm sm:text-lg font-bold text-sky-600';
+
+      renderHangmanSlots();
+      renderHangmanKeyboard();
+
+      setTimeout(() => {
+        if (state.mode === 'game' && state.subGame === 'hangman') {
+          speakHangmanWord();
+        }
+      }, 250);
+    }
+
+    function selectHangmanSlot(idx) {
+      if (state.hmLocked) return;
+      if (!state.hmSlots[idx].revealed) {
+        playPopSound(520);
+        state.hmActiveIndex = idx;
+        renderHangmanSlots();
+      }
+    }
+
+    function renderHangmanSlots() {
+      const container = document.getElementById('hm-slots-container');
+      container.innerHTML = '';
+
+      state.hmSlots.forEach((slot, idx) => {
+        const isTarget = !slot.revealed && idx === state.hmActiveIndex;
+        const box = document.createElement('button');
+        box.onclick = () => selectHangmanSlot(idx);
+
+        if (slot.revealed) {
+          box.className = 'w-11 h-13 sm:w-14 sm:h-16 rounded-2xl bg-emerald-100 border-b-4 border-emerald-500 flex items-center justify-center font-kids text-2xl sm:text-4xl font-bold text-emerald-700 animate-pop';
+          box.textContent = slot.char;
+        } else {
+          box.className = `w-11 h-13 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center font-kids text-2xl sm:text-4xl font-bold transition-all ${
+            isTarget
+              ? 'bg-amber-100 border-4 border-amber-400 text-amber-500 scale-105 shadow-md'
+              : 'bg-slate-100 border-b-4 border-slate-300 text-slate-400'
+          }`;
+          box.textContent = '_';
+        }
+
+        container.appendChild(box);
+      });
+    }
+
+    function renderHangmanKeyboard() {
+      const grid = document.getElementById('hm-keyboard-grid');
+      grid.innerHTML = '';
+
+      const keyColors = [
+        'bg-sky-100 border-sky-300 text-sky-800 shadow-[0_4px_0_#7dd3fc]',
+        'bg-pink-100 border-pink-300 text-pink-800 shadow-[0_4px_0_#f9a8d4]',
+        'bg-purple-100 border-purple-300 text-purple-800 shadow-[0_4px_0_#d8b4fe]',
+        'bg-amber-100 border-amber-300 text-amber-900 shadow-[0_4px_0_#fcd34d]'
+      ];
+
+      state.hmKeyboard.forEach((letter, idx) => {
+        // Verificar si esa letra sigue haciendo falta en algún hueco
+        const stillNeeded = state.hmSlots.some(s => !s.revealed && s.char === letter);
+        const isInWord = state.hmCurrentItem.word.includes(letter);
+        const alreadyCompletedLetter = isInWord && !stillNeeded;
+
+        const btn = document.createElement('button');
+        btn.id = `hm-key-${letter}`;
+        btn.onclick = () => handleHangmanKeyPress(letter);
+
+        if (alreadyCompletedLetter) {
+          btn.className = 'btn-3d py-2.5 sm:py-3 rounded-2xl border-2 border-emerald-300 bg-emerald-100 text-emerald-600 font-kids text-xl sm:text-2xl font-bold opacity-60';
+        } else {
+          btn.className = `btn-3d py-2.5 sm:py-3 rounded-2xl border-2 font-kids text-xl sm:text-2xl font-bold ${keyColors[idx % keyColors.length]}`;
+        }
+
+        btn.textContent = letter;
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleHangmanKeyPress(letter) {
+      if (state.hmLocked) return;
+
+      const expectedChar = state.hmSlots[state.hmActiveIndex].char;
+      const fb = document.getElementById('hm-feedback');
+
+      if (letter === expectedChar) {
+        // Letra correcta en el hueco activo
+        playPopSound(660);
+        state.hmSlots[state.hmActiveIndex].revealed = true;
+
+        // Buscar siguiente hueco vacío
+        const nextEmpty = state.hmSlots.findIndex(s => !s.revealed);
+        if (nextEmpty !== -1) {
+          state.hmActiveIndex = nextEmpty;
+          fb.textContent = `¡Muy bien! Sigue la letra...`;
+          fb.className = 'min-h-[1.5rem] text-center font-kids text-base sm:text-lg font-bold text-emerald-600';
+          speakText(letter.toLowerCase(), 0.9, 1.2, 'es');
+          renderHangmanSlots();
+          renderHangmanKeyboard();
+        } else {
+          // ¡PALABRA COMPLETADA!
+          state.hmLocked = true;
+          renderHangmanSlots();
+          renderHangmanKeyboard();
+          playSuccessFanfare();
+          launchConfetti();
+          awardStar();
+
+          fb.textContent = `¡Excelente! ${state.hmCurrentItem.word} ⭐`;
+          fb.className = 'min-h-[1.5rem] text-center font-kids text-lg sm:text-2xl font-bold text-emerald-600 animate-pop';
+
+          speakText(`¡Excelente! ${state.hmCurrentItem.spoken}`, 0.88, 1.2, 'es');
+
+          setTimeout(() => {
+            if (state.mode === 'game' && state.subGame === 'hangman') {
+              startNewHangmanRound();
+            }
+          }, 2600);
+        }
+      } else {
+        // Retroalimentación suave sin castigos
+        playGentleOopsSound();
+        const keyBtn = document.getElementById(`hm-key-${letter}`);
+        if (keyBtn) {
+          keyBtn.classList.remove('animate-shake');
+          void keyBtn.offsetWidth;
+          keyBtn.classList.add('animate-shake');
+        }
+        fb.textContent = `Esa es la ${letter}. ¡Prueba otra letra!`;
+        fb.className = 'min-h-[1.5rem] text-center font-kids text-sm sm:text-base font-bold text-rose-500';
+        speakText(`Esa es la ${letter.toLowerCase()}. Prueba otra`, 0.9, 1.1, 'es');
+      }
+    }
+
+    function speakHangmanWord() {
+      if (!state.hmCurrentItem) return;
+      speakText(`Completa la palabra: ${state.hmCurrentItem.spoken}`, 0.85, 1.15, 'es');
+    }
+
+    function giveHangmanHint() {
+      if (state.hmLocked || !state.hmSlots[state.hmActiveIndex]) return;
+      const neededChar = state.hmSlots[state.hmActiveIndex].char;
+      const fb = document.getElementById('hm-feedback');
+      fb.textContent = `💡 Pista: Busca la letra ${neededChar}`;
+      fb.className = 'min-h-[1.5rem] text-center font-kids text-base sm:text-lg font-bold text-amber-600';
+      speakText(`Busca la letra ${neededChar.toLowerCase()}`, 0.85, 1.15, 'es');
+
+      const keyBtn = document.getElementById(`hm-key-${neededChar}`);
+      if (keyBtn) {
+        keyBtn.classList.add('ring-4', 'ring-amber-400', 'scale-105');
+        setTimeout(() => keyBtn.classList.remove('ring-4', 'ring-amber-400', 'scale-105'), 1200);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * MODO 4: NÚMEROS DEL 1 AL 100 (ESPAÑOL E INGLÉS)
+     * ============================================================================
+     */
+    function numberToSpanish(n) {
+      const units = ['', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'];
+      const specials = {
+        10: 'Diez', 11: 'Once', 12: 'Doce', 13: 'Trece', 14: 'Catorce', 15: 'Quince',
+        16: 'Dieciséis', 17: 'Diecisiete', 18: 'Dieciocho', 19: 'Diecinueve',
+        20: 'Veinte', 21: 'Veintiuno', 22: 'Veintidós', 23: 'Veintitrés', 24: 'Veinticuatro',
+        25: 'Veinticinco', 26: 'Veintiséis', 27: 'Veintisiete', 28: 'Veintiocho', 29: 'Veintinueve',
+        100: 'Cien'
+      };
+      if (specials[n]) return specials[n];
+      if (n < 10) return units[n];
+
+      const tens = ['', '', '', 'Treinta', 'Cuarenta', 'Cincuenta', 'Sesenta', 'Setenta', 'Ochenta', 'Noventa'];
+      const d = Math.floor(n / 10);
+      const u = n % 10;
+      return u === 0 ? tens[d] : `${tens[d]} y ${units[u].toLowerCase()}`;
+    }
+
+    function numberToEnglish(n) {
+      const units = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+      const teens = [
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen',
+        'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'
+      ];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+      if (n === 100) return 'One Hundred';
+      if (n < 10) return units[n];
+      if (n < 20) return teens[n - 10];
+
+      const d = Math.floor(n / 10);
+      const u = n % 10;
+      return u === 0 ? tens[d] : `${tens[d]}-${units[u].toLowerCase()}`;
+    }
+
+    function setNumberLang(lang) {
+      playPopSound(540);
+      state.numLang = lang;
+
+      const btns = {
+        es: document.getElementById('btn-num-lang-es'),
+        en: document.getElementById('btn-num-lang-en'),
+        both: document.getElementById('btn-num-lang-both')
+      };
+
+      Object.keys(btns).forEach(k => {
+        if (k === lang) {
+          btns[k].className = 'btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-base bg-emerald-500 text-white shadow-[0_4px_0_#047857] flex items-center justify-center gap-1.5';
+        } else {
+          btns[k].className = 'btn-3d py-2 px-2 rounded-2xl font-kids font-bold text-xs sm:text-base bg-white text-slate-600 border-2 border-emerald-200 shadow-[0_4px_0_#a7f3d0] flex items-center justify-center gap-1.5';
+        }
+      });
+
+      renderNumbersView(true);
+    }
+
+    function selectNumberDecade(decadeIdx) {
+      playPopSound(500);
+      state.numDecadeIndex = decadeIdx;
+      state.numSelected = decadeIdx * 10 + 1;
+      renderNumbersView(true);
+    }
+
+    function selectNumber(num) {
+      playPopSound(600);
+      state.numSelected = num;
+      state.numDecadeIndex = Math.floor((num - 1) / 10);
+      renderNumbersView(true);
+    }
+
+    function stepNumber(delta) {
+      let next = state.numSelected + delta;
+      if (next < 1) next = 100;
+      if (next > 100) next = 1;
+      selectNumber(next);
+    }
+
+    function pickRandomNumber() {
+      const rand = Math.floor(Math.random() * 100) + 1;
+      selectNumber(rand);
+    }
+
+    function renderNumbersView(shouldSpeak = false) {
+      const n = state.numSelected;
+      const esWord = numberToSpanish(n);
+      const enWord = numberToEnglish(n);
+
+      // Animar tarjeta protagonista
+      const heroCard = document.getElementById('num-hero-card');
+      heroCard.classList.remove('animate-pop');
+      void heroCard.offsetWidth;
+      heroCard.classList.add('animate-pop');
+
+      document.getElementById('num-big-digit').textContent = n;
+
+      const primaryEl = document.getElementById('num-word-primary');
+      const secondaryEl = document.getElementById('num-word-secondary');
+
+      if (state.numLang === 'en') {
+        primaryEl.textContent = enWord;
+        primaryEl.className = 'font-kids text-2xl sm:text-3xl font-bold text-sky-700 mt-1';
+        secondaryEl.textContent = `🇪🇸 ${esWord}`;
+        secondaryEl.className = 'font-kids text-sm sm:text-base font-bold text-slate-400';
+      } else {
+        primaryEl.textContent = esWord;
+        primaryEl.className = 'font-kids text-2xl sm:text-3xl font-bold text-slate-700 mt-1';
+        secondaryEl.textContent = `🇺🇸 ${enWord}`;
+        secondaryEl.className = 'font-kids text-sm sm:text-base font-bold text-sky-600';
+      }
+
+      // Representación visual didáctica (1-20 con emojis contables, 21-100 con bloques de decenas y unidades)
+      const visualBox = document.getElementById('num-visual-count');
+      visualBox.innerHTML = '';
+
+      if (n <= 20) {
+        const countEmojis = ['🍎', '⭐', '🌸', '🦋', '🍓', '🐥', '🎈', '🍬', '🐠', '🍀'];
+        const chosenEmoji = countEmojis[(n - 1) % countEmojis.length];
+        for (let i = 0; i < n; i++) {
+          const span = document.createElement('span');
+          span.className = 'text-xl sm:text-2xl leading-none';
+          span.textContent = chosenEmoji;
+          visualBox.appendChild(span);
+        }
+      } else {
+        const tensCount = Math.floor(n / 10);
+        const onesCount = n % 10;
+
+        for (let t = 0; t < tensCount; t++) {
+          const badge = document.createElement('span');
+          badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-200 border border-emerald-400 font-kids text-xs sm:text-sm font-bold text-emerald-900';
+          badge.textContent = '10';
+          visualBox.appendChild(badge);
+        }
+        for (let u = 0; u < onesCount; u++) {
+          const dot = document.createElement('span');
+          dot.className = 'w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-400 border border-amber-500 inline-block';
+          visualBox.appendChild(dot);
+        }
+      }
+
+      // Barra de decenas (10 botones: 1-10 ... 91-100)
+      const decadesBar = document.getElementById('num-decades-bar');
+      decadesBar.innerHTML = '';
+      for (let d = 0; d < 10; d++) {
+        const start = d * 10 + 1;
+        const end = (d + 1) * 10;
+        const isCurrentDecade = d === state.numDecadeIndex;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectNumberDecade(d);
+        btn.className = `btn-3d py-1.5 px-1 rounded-xl font-kids text-[11px] sm:text-xs font-bold transition ${
+          isCurrentDecade
+            ? 'bg-emerald-600 text-white shadow-[0_2px_0_#064e3b]'
+            : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50'
+        }`;
+        btn.textContent = `${start}-${end}`;
+        decadesBar.appendChild(btn);
+      }
+
+      // Cuadrícula de los 10 números de la decena seleccionada
+      const grid = document.getElementById('num-grid');
+      grid.innerHTML = '';
+      const startNum = state.numDecadeIndex * 10 + 1;
+
+      const numColors = [
+        'bg-emerald-400 shadow-[0_4px_0_#059669] text-white',
+        'bg-sky-400 shadow-[0_4px_0_#0284c7] text-white',
+        'bg-amber-400 shadow-[0_4px_0_#d97706] text-amber-950',
+        'bg-pink-400 shadow-[0_4px_0_#db2777] text-white',
+        'bg-purple-400 shadow-[0_4px_0_#7e22ce] text-white'
+      ];
+
+      for (let offset = 0; offset < 10; offset++) {
+        const val = startNum + offset;
+        const isSelected = val === state.numSelected;
+        const colorStyle = numColors[offset % numColors.length];
+        const btn = document.createElement('button');
+        btn.onclick = () => selectNumber(val);
+        btn.className = `btn-3d py-3 sm:py-4 rounded-2xl font-kids text-2xl sm:text-3xl font-bold flex items-center justify-center transition-all ${colorStyle} ${
+          isSelected ? 'ring-4 ring-slate-800 scale-105' : 'opacity-90 hover:opacity-100'
+        }`;
+        btn.textContent = val;
+        grid.appendChild(btn);
+      }
+
+      if (shouldSpeak) {
+        speakCurrentNumber();
+      }
+    }
+
+    function speakCurrentNumber() {
+      const n = state.numSelected;
+      const esWord = numberToSpanish(n);
+      const enWord = numberToEnglish(n);
+
+      if (state.numLang === 'en') {
+        speakText(enWord, 0.85, 1.15, 'en');
+      } else if (state.numLang === 'both') {
+        speakBilingualSequence(esWord, enWord);
+      } else {
+        speakText(esWord, 0.86, 1.15, 'es');
       }
     }
 
@@ -1057,6 +1748,7 @@
     window.onload = function () {
       renderExploreView(false);
       renderSyllablesView(false);
+      renderNumbersView(false);
     };
   </script>
 </body>
