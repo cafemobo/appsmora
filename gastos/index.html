@@ -609,6 +609,7 @@
       "use strict";
 
       const APP_PIN = "2390";
+      const SYNC_PIN = "0515";
       const DEFAULT_SYNC_URL = "";
 
       const LS_KEYS = {
@@ -892,7 +893,7 @@
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-              pin: APP_PIN,
+              pin: SYNC_PIN,
               action: actionName || "upsert_expense",
               id: expObj.id,
               date: expObj.date || "",
